@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimpleExpense</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container" id="app">
+    <header><h1>SimpleExpense</h1></header>
+
+    <main>
+      <section id="tab-home" class="tab-page">
+        <div class="total-box">
+          <div id="home-total" class="big-total">0.00</div>
+          <div id="home-period-toggle" class="toggle-row">
+            <button data-period="month" class="btn-small active">This month</button>
+            <button data-period="all" class="btn-small">All time</button>
+          </div>
+        </div>
+        <h2>By category</h2>
+        <ul id="home-categories" class="cat-list"></ul>
+        <h2>Recent</h2>
+        <ul id="home-recent" class="recent-list"></ul>
+      </section>
+
+      <section id="tab-entries" class="tab-page" hidden>
+        <div class="filter-row">
+          <select id="filter-category"><option value="">All categories</option></select>
+          <input type="date" id="filter-from">
+          <input type="date" id="filter-to">
+          <input type="text" id="filter-search" placeholder="Search…">
+        </div>
+        <button id="add-entry-btn" class="btn-primary">+ Add expense</button>
+        <ul id="entry-list" class="entry-list"></ul>
+      </section>
+
+      <section id="tab-reports" class="tab-page" hidden>
+        <div id="reports-placeholder"><p>Reports, backup &amp; restore — coming in Phase 2.</p></div>
+      </section>
+    </main>
+
+    <nav class="tab-bar">
+      <button class="tab-btn" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="entries">Entries</button>
+      <button class="tab-btn" data-tab="reports">Reports</button>
+    </nav>
+
+    <!-- Entry add/edit modal -->
+    <div id="entry-modal" class="modal" hidden>
+      <form id="entry-form">
+        <label>Amount <input type="number" id="f-amount" step="0.01" min="0.01" required></label>
+        <label>Description <input type="text" id="f-description" required></label>
+        <label>Category
+          <select id="f-category" required>
+            <option value="__new__">+ New category…</option>
+          </select>
+        </label>
+        <label>New category name <input type="text" id="f-new-category" hidden></label>
+        <label>Date <input type="date" id="f-date" required></label>
+        <label>Receipt photo (optional)
+          <input type="file" id="f-photo" accept="image/*" capture="environment">
+        </label>
+        <div class="photo-preview-row">
+          <img id="photo-preview" alt="preview" hidden>
+          <label class="grayscale-label"><input type="checkbox" id="grayscale-toggle"> grayscale</label>
+          <button type="button" id="remove-photo" class="btn-small" hidden>Remove photo</button>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" id="save-entry" class="btn-primary">Save</button>
+          <button type="button" id="cancel-entry" class="btn-small">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Detail modal -->
+    <div id="detail-modal" class="modal" hidden>
+      <img id="detail-photo" alt="receipt" hidden>
+      <dl id="detail-meta"></dl>
+      <div class="modal-actions">
+        <button id="edit-entry" class="btn-small">Edit</button>
+        <button id="delete-entry" class="btn-small danger">Delete</button>
+        <button id="close-detail" class="btn-small">Close</button>
+      </div>
+    </div>
+
+    <footer><a href="old.html">Legacy tool</a></footer>
+  </div>
+
+  <script src="money.js"></script>
+  <script src="aggregate.js"></script>
+  <script src="db.js"></script>
+  <script src="photos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

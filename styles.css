@@ -102,3 +102,22 @@ header h1 {
 .btn-primary:hover {
     background-color: #2980b9;
 }
+
+/* ===== SimpleExpense app (Phase 1) ===== */
+.tab-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid #ddd; }
+.tab-btn { flex: 1; padding: 12px; border: none; background: none; font-size: 14px; color: #666; }
+.tab-btn.active { color: #2c3e50; font-weight: bold; border-top: 3px solid #3498db; }
+.container { padding-bottom: 70px; }
+.big-total { font-size: 40px; font-weight: bold; text-align: center; margin: 16px 0; }
+.toggle-row { display: flex; justify-content: center; gap: 8px; }
+.cat-list, .recent-list, .entry-list { list-style: none; padding: 0; }
+.cat-list li, .recent-list li, .entry-list li { display: flex; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #eee; }
+.cat-bar { height: 6px; background: #3498db; border-radius: 3px; margin-top: 4px; }
+.filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.filter-row #filter-search { grid-column: span 2; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal[hidden] { display: none; }
+.modal form, .modal > div { background: #fff; border-radius: 8px; padding: 16px; width: min(92vw, 480px); max-height: 90vh; overflow: auto; }
+.modal label { display: block; margin: 10px 0; }
+#photo-preview { max-width: 100%; border-radius: 4px; margin-top: 8px; }
+.danger { color: #c0392b; }
