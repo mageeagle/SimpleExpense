@@ -158,6 +158,7 @@
   };
 
   function openEntryForm(id) {
+    App.populateCategorySelects();
     editingId = id;
     pendingPhoto = null;
     photoState = 'unchanged';
