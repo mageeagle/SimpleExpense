@@ -26,8 +26,56 @@
     if (state.activeTab === 'reports') renderCategories();
   }
 
-  // Stub — implemented in Task 9
-  function renderHome() { /* Task 9 */ }
+  let homePeriod = 'month'; // 'month' | 'all'
+
+  document.querySelectorAll('#home-period-toggle .btn-small').forEach(btn => {
+    btn.onclick = () => {
+      homePeriod = btn.dataset.period;
+      document.querySelectorAll('#home-period-toggle .btn-small')
+        .forEach(b => b.classList.toggle('active', b === btn));
+      renderHome();
+    };
+  });
+
+  function renderHome() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const from = homePeriod === 'month'
+      ? now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-01'
+      : null;
+    const rows = filterByDateRange(state.entries, from, null);
+
+    document.getElementById('home-total').textContent = formatCents(grandTotal(rows));
+
+    const cats = totalsByCategory(rows, state.categories);
+    const max = cats.length ? cats[0].total : 0;
+    const ul = document.getElementById('home-categories');
+    ul.innerHTML = '';
+    if (!cats.length) {
+      ul.innerHTML = '<li>No spending yet in this period.</li>';
+    } else {
+      for (const c of cats) {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${escapeHtml(c.name)}</span><span>${formatCents(c.total)}</span>`;
+        const bar = document.createElement('div');
+        bar.className = 'cat-bar';
+        bar.style.width = (max ? Math.max(4, Math.round((c.total / max) * 100)) : 0) + '%';
+        li.appendChild(bar);
+        ul.appendChild(li);
+      }
+    }
+
+    const recent = document.getElementById('home-recent');
+    recent.innerHTML = '';
+    for (const e of state.entries.slice(0, 5)) {
+      const li = document.createElement('li');
+      const catName = (state.categories.find(c => c.id === e.categoryId) || { name: '?' }).name;
+      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${escapeHtml(catName)})</em></span><span>${formatCents(e.amountCents)}</span>`;
+      li.onclick = () => openDetail(e.id);
+      recent.appendChild(li);
+    }
+    if (!state.entries.length) recent.innerHTML = '<li>Add your first expense on the Entries tab.</li>';
+  }
 
   document.getElementById('category-form').addEventListener('submit', async e => {
     e.preventDefault();
