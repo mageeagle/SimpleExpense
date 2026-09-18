@@ -176,7 +176,8 @@
       fCategory.value = e.categoryId;
       document.getElementById('f-date').value = e.date;
       fNewCategory.hidden = true;
-      if (e.photoId) SEDB.getPhoto(e.photoId).then(p => { if (p) showPhotoPreview(p.blob); });
+      if (e.photoId) SEDB.getPhoto(e.photoId).then(p => { if (p) showPhotoPreview(p.blob); })
+        .catch(err => alert('Could not load photo: ' + err.message));
     }
     entryModal.hidden = false;
   }
@@ -235,7 +236,26 @@
       : prefix + Date.now().toString(36) + Math.random().toString(36).slice(2);
   }
 
-  async function warnIfLow() {} // Task 10 adds quota warning; no-op stub for now
+  async function warnIfLow() {
+    try {
+      const est = await navigator.storage.estimate();
+      if (est.quota && est.usage != null && est.quota - est.usage < 50 * 1024 * 1024) {
+        alert('Storage is nearly full. Consider deleting old entries or taking a backup (Phase 2).');
+      }
+    } catch { /* estimate unsupported — ignore */ }
+  }
+
+  // Returns true if the photo was saved, false if the user chose to skip it
+  // after a QuotaExceededError; rethrows any other error.
+  async function savePhotoOrAsk(photoId) {
+    try {
+      await SEDB.savePhoto(photoId, pendingPhoto.blob, pendingPhoto.width, pendingPhoto.height);
+      return true;
+    } catch (err) {
+      if (err && err.name === 'QuotaExceededError' && confirm('Storage is full. Save without photo?')) return false;
+      throw err;
+    }
+  }
 
   document.getElementById('entry-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -264,8 +284,8 @@
         if (photoState === 'new') {
           photoId = newId('p');
           await warnIfLow();
-          await SEDB.savePhoto(photoId, pendingPhoto.blob, pendingPhoto.width, pendingPhoto.height);
-          if (cur.photoId && cur.photoId !== photoId) await SEDB.deletePhoto(cur.photoId);
+          if (!(await savePhotoOrAsk(photoId))) photoId = cur.photoId;
+          else if (cur.photoId && cur.photoId !== photoId) await SEDB.deletePhoto(cur.photoId);
         } else if (photoState === 'removed') {
           if (cur.photoId) await SEDB.deletePhoto(cur.photoId);
           photoId = null;
@@ -276,7 +296,7 @@
         if (pendingPhoto) {
           photoId = newId('p');
           await warnIfLow();
-          await SEDB.savePhoto(photoId, pendingPhoto.blob, pendingPhoto.width, pendingPhoto.height);
+          if (!(await savePhotoOrAsk(photoId))) photoId = null;
         }
         await SEDB.addEntry({
           id: newId('e'),
@@ -341,7 +361,9 @@
       <dt>Description</dt><dd>${escapeHtml(e.description)}</dd>
       <dt>Category</dt><dd>${escapeHtml(catName)}</dd>
       <dt>Amount</dt><dd>${formatCents(e.amountCents)}</dd>`;
-    const p = e.photoId ? await SEDB.getPhoto(e.photoId) : null;
+    let p = null;
+    try { p = e.photoId ? await SEDB.getPhoto(e.photoId) : null; }
+    catch (err) { alert('Could not load photo: ' + err.message); }
     if (p) { photoEl.src = URL.createObjectURL(p.blob); photoEl.hidden = false; }
     else photoEl.hidden = true;
     modal.hidden = false;
@@ -353,9 +375,13 @@
   document.getElementById('delete-entry').onclick = async () => {
     const id = document.getElementById('detail-modal').dataset.entryId;
     if (!confirm('Delete this entry and its photo?')) return;
-    await SEDB.deleteEntry(id);
-    document.getElementById('detail-modal').hidden = true;
-    await App.refresh();
+    try {
+      await SEDB.deleteEntry(id);
+      document.getElementById('detail-modal').hidden = true;
+      await App.refresh();
+    } catch (err) {
+      alert('Could not delete: ' + err.message);
+    }
   };
 
   document.querySelectorAll('.tab-btn').forEach(btn =>
