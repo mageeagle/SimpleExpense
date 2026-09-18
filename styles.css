@@ -121,3 +121,5 @@ header h1 {
 .modal label { display: block; margin: 10px 0; }
 #photo-preview { max-width: 100%; border-radius: 4px; margin-top: 8px; }
 .danger { color: #c0392b; }
+.cat-manage-list { list-style: none; padding: 0; }
+.cat-manage-list li { display: flex; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #eee; }

@@ -37,7 +37,15 @@
       </section>
 
       <section id="tab-reports" class="tab-page" hidden>
-        <div id="reports-placeholder"><p>Reports, backup &amp; restore — coming in Phase 2.</p></div>
+        <div id="reports-placeholder">
+          <p>Reports, backup &amp; restore — coming in Phase 2.</p>
+          <h2>Categories</h2>
+          <form id="category-form">
+            <input type="text" id="new-category-name" placeholder="New category name" required>
+            <button type="submit" class="btn-small">Add</button>
+          </form>
+          <ul id="category-list" class="cat-manage-list"></ul>
+        </div>
       </section>
     </main>
 
