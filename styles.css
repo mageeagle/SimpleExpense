@@ -123,3 +123,6 @@ header h1 {
 .danger { color: #c0392b; }
 .cat-manage-list { list-style: none; padding: 0; }
 .cat-manage-list li { display: flex; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #eee; }
+
+/* New app: small buttons flow inline (override legacy floating .btn-small) */
+#app .btn-small { position: static; }

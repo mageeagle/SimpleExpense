@@ -80,7 +80,7 @@
       ul.appendChild(li);
     }
     // also refresh any category <select> options
-    populateCategorySelects();
+    App.populateCategorySelects();
   }
 
   App.populateCategorySelects = function () {
