@@ -26,9 +26,8 @@
     if (state.activeTab === 'reports') renderCategories();
   }
 
-  // Stubs — implemented in Tasks 7–9
+  // Stub — implemented in Task 9
   function renderHome() { /* Task 9 */ }
-  function renderEntries() { /* Task 8 */ }
 
   document.getElementById('category-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -93,6 +92,222 @@
     const cur2 = fcat2.value;
     fcat2.innerHTML = '<option value="">All categories</option>' + opts;
     if ([...fcat2.options].some(o => o.value === cur2)) fcat2.value = cur2;
+  };
+
+  const entryModal = document.getElementById('entry-modal');
+  const fCategory = document.getElementById('f-category');
+  const fNewCategory = document.getElementById('f-new-category');
+  let pendingPhoto = null; // {blob,width,height} after processing
+  let photoState = 'unchanged'; // 'unchanged' | 'new' | 'removed'
+  let editingId = null;    // null = adding
+
+  document.getElementById('add-entry-btn').onclick = () => openEntryForm(null);
+  document.getElementById('cancel-entry').onclick = closeModal;
+  document.getElementById('edit-entry').onclick = () => {
+    const id = document.getElementById('detail-modal').dataset.entryId;
+    document.getElementById('detail-modal').hidden = true;
+    openEntryForm(id);
+  };
+
+  function openEntryForm(id) {
+    editingId = id;
+    pendingPhoto = null;
+    photoState = 'unchanged';
+    document.getElementById('photo-preview').hidden = true;
+    document.getElementById('remove-photo').hidden = true;
+    document.getElementById('grayscale-toggle').checked = false;
+    const form = document.getElementById('entry-form');
+    if (!id) {
+      form.reset();
+      document.getElementById('f-date').valueAsDate = new Date();
+      fNewCategory.hidden = true;
+    } else {
+      const e = state.entries.find(x => x.id === id);
+      document.getElementById('f-amount').value = (e.amountCents / 100).toFixed(2);
+      document.getElementById('f-description').value = e.description;
+      fCategory.value = e.categoryId;
+      document.getElementById('f-date').value = e.date;
+      fNewCategory.hidden = true;
+      if (e.photoId) SEDB.getPhoto(e.photoId).then(p => { if (p) showPhotoPreview(p.blob); });
+    }
+    entryModal.hidden = false;
+  }
+
+  function closeModal() { entryModal.hidden = true; }
+
+  fCategory.onchange = () => {
+    fNewCategory.hidden = fCategory.value !== '__new__';
+    fNewCategory.required = !fNewCategory.hidden;
+  };
+
+  const fPhoto = document.getElementById('f-photo');
+  const preview = document.getElementById('photo-preview');
+  const grayToggle = document.getElementById('grayscale-toggle');
+  let rawFile = null;
+
+  fPhoto.onchange = async () => {
+    const file = fPhoto.files[0];
+    if (!file) return;
+    rawFile = file;
+    await rerenderPhoto();
+    photoState = 'new';
+  };
+
+  grayToggle.onchange = async () => {
+    if (rawFile) {
+      await rerenderPhoto();
+      photoState = 'new';
+    }
+  };
+
+  async function rerenderPhoto() {
+    pendingPhoto = await SEPhotos.processPhoto(rawFile, { grayscale: grayToggle.checked });
+    showPhotoPreview(pendingPhoto.blob);
+  }
+
+  function showPhotoPreview(blob) {
+    const img = document.getElementById('photo-preview');
+    img.src = URL.createObjectURL(blob);
+    img.hidden = false;
+    document.getElementById('remove-photo').hidden = false;
+  }
+
+  document.getElementById('remove-photo').onclick = () => {
+    pendingPhoto = null;
+    rawFile = null;
+    fPhoto.value = '';
+    preview.hidden = true;
+    document.getElementById('remove-photo').hidden = true;
+    photoState = editingId ? 'removed' : 'unchanged';
+  };
+
+  function newId(prefix) {
+    return (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : prefix + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  async function warnIfLow() {} // Task 10 adds quota warning; no-op stub for now
+
+  document.getElementById('entry-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    let categoryId;
+    if (fCategory.value === '__new__') {
+      const name = fNewCategory.value.trim();
+      if (!name) return alert('Enter a name for the new category.');
+      try { categoryId = (await SEDB.addCategory({ name })).id; }
+      catch { return alert('A category with that name already exists — pick it from the list.'); }
+    } else {
+      categoryId = fCategory.value;
+    }
+
+    let amountCents;
+    try { amountCents = parseAmountToCents(document.getElementById('f-amount').value); }
+    catch { return alert('Enter a valid positive amount.'); }
+
+    const date = document.getElementById('f-date').value;
+    const description = document.getElementById('f-description').value.trim();
+    if (!date || !description) return;
+
+    try {
+      if (editingId) {
+        const cur = state.entries.find(x => x.id === editingId);
+        let photoId = cur.photoId;
+        if (photoState === 'new') {
+          photoId = newId('p');
+          await warnIfLow();
+          await SEDB.savePhoto(photoId, pendingPhoto.blob, pendingPhoto.width, pendingPhoto.height);
+          if (cur.photoId && cur.photoId !== photoId) await SEDB.deletePhoto(cur.photoId);
+        } else if (photoState === 'removed') {
+          if (cur.photoId) await SEDB.deletePhoto(cur.photoId);
+          photoId = null;
+        }
+        await SEDB.updateEntry(editingId, { amountCents, description, categoryId, date, photoId });
+      } else {
+        let photoId = null;
+        if (pendingPhoto) {
+          photoId = newId('p');
+          await warnIfLow();
+          await SEDB.savePhoto(photoId, pendingPhoto.blob, pendingPhoto.width, pendingPhoto.height);
+        }
+        await SEDB.addEntry({
+          id: newId('e'),
+          amountCents, description, categoryId, date,
+          createdAt: new Date().toISOString(),
+          photoId,
+        });
+      }
+      await App.refresh();
+      closeModal();
+    } catch (err) {
+      alert('Could not save: ' + err.message);
+    }
+  });
+
+  function renderEntries() {
+    const list = document.getElementById('entry-list');
+    list.innerHTML = '';
+    const from = document.getElementById('filter-from').value || null;
+    const to = document.getElementById('filter-to').value || null;
+    const cat = document.getElementById('filter-category').value || null;
+    const q = document.getElementById('filter-search').value.trim().toLowerCase();
+
+    let rows = filterByDateRange(state.entries, from, to);
+    if (cat) rows = rows.filter(e => e.categoryId === cat);
+    if (q) rows = rows.filter(e => e.description.toLowerCase().includes(q));
+
+    const catName = id => (state.categories.find(c => c.id === id) || { name: '?' }).name;
+
+    for (const e of rows) {
+      const li = document.createElement('li');
+      li.className = 'entry-row';
+      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents)}</span>`;
+      li.onclick = () => openDetail(e.id);
+      list.appendChild(li);
+    }
+    if (!rows.length) {
+      const li = document.createElement('li');
+      li.textContent = state.entries.length ? 'No entries match the filters.' : 'No expenses yet — tap "+ Add expense".';
+      list.appendChild(li);
+    }
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  for (const id of ['filter-category', 'filter-from', 'filter-to', 'filter-search']) {
+    document.getElementById(id).addEventListener('change', renderEntries);
+  }
+  document.getElementById('filter-search').addEventListener('input', renderEntries);
+
+  async function openDetail(id) {
+    const e = state.entries.find(x => x.id === id);
+    const modal = document.getElementById('detail-modal');
+    modal.dataset.entryId = id;
+    const photoEl = document.getElementById('detail-photo');
+    const meta = document.getElementById('detail-meta');
+    const catName = (state.categories.find(c => c.id === e.categoryId) || { name: '?' }).name;
+    meta.innerHTML = `
+      <dt>Date</dt><dd>${e.date}</dd>
+      <dt>Description</dt><dd>${escapeHtml(e.description)}</dd>
+      <dt>Category</dt><dd>${escapeHtml(catName)}</dd>
+      <dt>Amount</dt><dd>${formatCents(e.amountCents)}</dd>`;
+    const p = e.photoId ? await SEDB.getPhoto(e.photoId) : null;
+    if (p) { photoEl.src = URL.createObjectURL(p.blob); photoEl.hidden = false; }
+    else photoEl.hidden = true;
+    modal.hidden = false;
+  }
+
+  document.getElementById('close-detail').onclick = () =>
+    (document.getElementById('detail-modal').hidden = true);
+
+  document.getElementById('delete-entry').onclick = async () => {
+    const id = document.getElementById('detail-modal').dataset.entryId;
+    if (!confirm('Delete this entry and its photo?')) return;
+    await SEDB.deleteEntry(id);
+    document.getElementById('detail-modal').hidden = true;
+    await App.refresh();
   };
 
   document.querySelectorAll('.tab-btn').forEach(btn =>
