@@ -126,3 +126,7 @@ header h1 {
 
 /* New app: small buttons flow inline (override legacy floating .btn-small) */
 #app .btn-small { position: static; }
+
+/* ===== Reports & backup (Phase 2) ===== */
+.export-actions { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+#report-status { min-height: 1.2em; font-size: 0.9em; color: #555; }

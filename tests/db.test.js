@@ -95,3 +95,11 @@ test('photo round-trip', async () => {
   await SEDB.deletePhoto('p1');
   assert.strictEqual(await SEDB.getPhoto('p1'), null);
 });
+
+test('putCategory stores a raw record without the name-uniqueness check', async () => {
+  await SEDB.addCategory({ name: 'dup-name' });
+  const raw = { id: 'raw-1', name: 'DUP-NAME', createdAt: '2026-01-01T00:00:00Z' };
+  await SEDB.putCategory(raw);
+  const all = await SEDB.listCategories();
+  assert.ok(all.some(c => c.id === 'raw-1'));
+});

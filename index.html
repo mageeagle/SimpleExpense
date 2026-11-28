@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SimpleExpense</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2c3e50">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -37,15 +40,27 @@
       </section>
 
       <section id="tab-reports" class="tab-page" hidden>
-        <div id="reports-placeholder">
-          <p>Reports, backup &amp; restore — coming in Phase 2.</p>
-          <h2>Categories</h2>
-          <form id="category-form">
-            <input type="text" id="new-category-name" placeholder="New category name" required>
-            <button type="submit" class="btn-small">Add</button>
-          </form>
-          <ul id="category-list" class="cat-manage-list"></ul>
+        <h2>Reports</h2>
+        <div class="filter-row">
+          <input type="date" id="report-from">
+          <input type="date" id="report-to">
+          <button id="report-all-time" class="btn-small">All time</button>
         </div>
+        <p id="report-summary"></p>
+        <div class="export-actions">
+          <button id="export-pdf-btn" class="btn-primary">Export PDF report</button>
+          <button id="export-xlsx-btn" class="btn-primary">Export XLSX report</button>
+          <button id="backup-btn" class="btn-primary">Backup (ZIP)</button>
+          <button id="restore-btn" class="btn-primary">Restore (pick ZIP)</button>
+          <input type="file" id="restore-file" accept=".zip,application/zip" hidden>
+        </div>
+        <p id="report-status" role="status"></p>
+        <h2>Categories</h2>
+        <form id="category-form">
+          <input type="text" id="new-category-name" placeholder="New category name" required>
+          <button type="submit" class="btn-small">Add</button>
+        </form>
+        <ul id="category-list" class="cat-manage-list"></ul>
       </section>
     </main>
 
@@ -100,6 +115,17 @@
   <script src="aggregate.js"></script>
   <script src="db.js"></script>
   <script src="photos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="reports.js"></script>
+  <script src="backup.js"></script>
   <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
 </body>
 </html>

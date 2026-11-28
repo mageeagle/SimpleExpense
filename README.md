@@ -27,11 +27,15 @@ Then open `http://localhost:8000/index.html` in your browser (Chrome recommended
 - **Categories** — add, rename, delete (delete blocked while a category is in use)
 - **Dashboard** — month vs all-time totals, per-category bars, recent entries
 - **Filters** — by category, date range, search text; combinable
+- **PDF report** — summary page plus one page per entry (receipt photo included, or `[no photo]`)
+- **XLSX report** — Entries / By Category / By Month sheets
+- **Backup & restore** — full ZIP backup (entries, categories, photos) and restore from a ZIP
+- **Installable PWA** — add to home screen; works offline after the first load
 - **Persistence** — offline-first; everything stored locally in IndexedDB
 
 ## Data & Privacy
 
-Everything stays in the browser: entries, photos, and categories live in the IndexedDB database `simpleexpense`. Nothing is uploaded anywhere. Exports and backups arrive in Phase 2.
+Everything stays in the browser: entries, photos, and categories live in the IndexedDB database `simpleexpense`. Nothing is uploaded anywhere. Exports (PDF/XLSX) and ZIP backups are available and remain local — they are downloaded to your device, never sent anywhere.
 
 ## Photo Pipeline
 
@@ -40,6 +44,24 @@ Receipt photos are processed before storage:
 - Downscaled so the max side is ≤ 1600px
 - Saved as JPEG at quality ≈ 0.75
 - Optional grayscale (toggle before save)
+
+## Reports & Exports
+
+The Reports tab has a date-range picker with an **All time** button that scopes both exports:
+
+- **Export PDF report** — page 1 is a summary (entry count, grand total, per-category table), followed by one page per entry with its receipt photo (or a `[no photo]` note) and date/description/category/amount.
+- **Export XLSX report** — three sheets: **Entries** (date, description, category, amount), **By Category** (total and % of total), **By Month** (monthly totals broken down by category). Amounts are number-formatted.
+
+Files download as `simpleexpense-report-all.pdf` / `.xlsx`, or `simpleexpense-report-<from>-to-<to>.pdf` / `.xlsx` when a range is set.
+
+## Backup & Restore
+
+- **Backup (ZIP)** downloads a ZIP containing `backup.json` (schema version, export timestamp, categories, entries) plus every receipt photo as `photos/<id>.jpg`.
+- **Restore** picks a backup ZIP, validates it, and imports entries, categories, and photos. Existing items with the same id are skipped — nothing is overwritten — and a summary alert reports how many were imported, skipped, and missing.
+
+## PWA
+
+SimpleExpense is installable from the browser menu (Chrome/Edge → "Install app" / add to home screen) and works offline after the first load: the service worker (`sw.js`) precaches the app shell plus the three pinned CDN libraries (jsPDF, SheetJS, JSZip). Like the rest of the app, it requires an `http(s)` origin — `file://` is not supported.
 
 ## Legacy
 
@@ -95,7 +117,7 @@ Examples:
 npm test
 ```
 
-Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (against `fake-indexeddb`), and the photo pipeline.
+Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (against `fake-indexeddb`), the photo pipeline, the report helpers (`tests/reports.test.js`), and the backup helpers (`tests/backup.test.js`).
 
 ### Manual QA Checklist
 
@@ -109,6 +131,12 @@ Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (again
 8. Home totals: month vs all-time, category bars, recent five
 9. Reload persistence
 10. `python batch_receipts.py --test` still passes
+11. Export PDF opens: summary page + per-entry pages + `[no photo]` case
+12. Export XLSX opens: three sheets, amounts number-formatted
+13. Backup ZIP contains `backup.json` + `photos/*.jpg`
+14. Wipe site data → restore from backup → entries/photos/categories back (duplicate ids skipped when re-restored)
+15. Install to home screen; reload offline — app shell + exports work
+16. Legacy `old.html` still works via double-click
 
 ## Testing
 
