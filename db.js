@@ -87,6 +87,10 @@
       await wrap(tx(db, 'categories', 'readwrite').put(cat));
       return cat;
     },
+    async putCategory(cat) {
+      const db = await open();
+      await wrap(tx(db, 'categories', 'readwrite').put(cat));
+    },
     async listCategories() {
       const db = await open();
       const all = await wrap(tx(db, 'categories', 'readonly').getAll());
