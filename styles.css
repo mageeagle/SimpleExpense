@@ -130,3 +130,6 @@ header h1 {
 /* ===== Reports & backup (Phase 2) ===== */
 .export-actions { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 #report-status { min-height: 1.2em; font-size: 0.9em; color: #555; }
+
+/* ===== Delete controls ===== */
+.entry-row .row-delete { background: none; color: #c0392b; border: none; }

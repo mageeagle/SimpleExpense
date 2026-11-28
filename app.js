@@ -442,6 +442,21 @@
       const li = document.createElement('li');
       li.className = 'entry-row';
       li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents)}</span>`;
+      const del = document.createElement('button');
+      del.className = 'btn-small danger row-delete';
+      del.textContent = '×';
+      del.setAttribute('aria-label', 'Delete');
+      del.onclick = async (ev) => {
+        ev.stopPropagation();
+        if (!confirm('Delete this entry and its photo?')) return;
+        try {
+          await SEDB.deleteEntry(e.id);
+          await App.refresh();
+        } catch (err) {
+          alert('Could not delete: ' + err.message);
+        }
+      };
+      li.appendChild(del);
       li.onclick = () => openDetail(e.id);
       list.appendChild(li);
     }
