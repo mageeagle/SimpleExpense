@@ -169,26 +169,30 @@
     if (!id) {
       form.reset();
       document.getElementById('f-date').valueAsDate = new Date();
-      fNewCategory.hidden = true;
     } else {
       const e = state.entries.find(x => x.id === id);
       document.getElementById('f-amount').value = (e.amountCents / 100).toFixed(2);
       document.getElementById('f-description').value = e.description;
       fCategory.value = e.categoryId;
       document.getElementById('f-date').value = e.date;
-      fNewCategory.hidden = true;
       if (e.photoId) SEDB.getPhoto(e.photoId).then(p => { if (p) showPhotoPreview(p.blob); })
         .catch(err => alert('Could not load photo: ' + err.message));
     }
+    syncNewCategoryField();
     entryModal.hidden = false;
   }
 
   function closeModal() { entryModal.hidden = true; }
 
-  fCategory.onchange = () => {
+  // Derive the new-category field's visibility from the select's value.
+  // Must also run when the form opens: no `change` event fires when the
+  // select is already at __new__ (e.g. when no categories exist yet).
+  function syncNewCategoryField() {
     fNewCategory.hidden = fCategory.value !== '__new__';
     fNewCategory.required = !fNewCategory.hidden;
-  };
+  }
+
+  fCategory.onchange = syncNewCategoryField;
 
   const fPhoto = document.getElementById('f-photo');
   const preview = document.getElementById('photo-preview');
