@@ -50,6 +50,21 @@ test('deleteEntry cascades photo', async () => {
   assert.strictEqual(await SEDB.getPhoto(pid), null);
 });
 
+test('deleteAllEntries clears entries and photos, keeps categories', async () => {
+  const cat = await SEDB.addCategory({ name: 'keep-me' });
+  await SEDB.savePhoto('p-all-1', new Blob(['x']), 10, 10);
+  await SEDB.savePhoto('p-all-2', new Blob(['y']), 10, 10);
+  await SEDB.addEntry(entry({ id: 'all-a', photoId: 'p-all-1' }));
+  await SEDB.addEntry(entry({ id: 'all-b', photoId: 'p-all-2' }));
+  await SEDB.addEntry(entry({ id: 'all-c' }));
+  await SEDB.deleteAllEntries();
+  assert.deepStrictEqual(await SEDB.listEntries(), []);
+  assert.strictEqual(await SEDB.getPhoto('p-all-1'), null);
+  assert.strictEqual(await SEDB.getPhoto('p-all-2'), null);
+  assert.deepStrictEqual((await SEDB.listCategories()).map(c => c.id), [cat.id]);
+  await SEDB.deleteCategory(cat.id); // keep the shared fake DB clean for later tests
+});
+
 test('categories: add, list sorted, duplicate rejected', async () => {
   await SEDB.addCategory({ name: 'beta' });
   await SEDB.addCategory({ name: 'Alpha' });

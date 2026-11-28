@@ -74,6 +74,12 @@
       if (cur && cur.photoId) t.objectStore('photos').delete(cur.photoId);
       await wrap(t.objectStore('entries').delete(id));
     },
+    async deleteAllEntries() {
+      const db = await open();
+      const t = db.transaction(['entries', 'photos'], 'readwrite');
+      await wrap(t.objectStore('entries').clear());
+      await wrap(t.objectStore('photos').clear());
+    },
     async listEntries() {
       const db = await open();
       const all = await wrap(tx(db, 'entries', 'readonly').getAll());
