@@ -27,6 +27,7 @@ Then open `http://localhost:8000/index.html` in your browser (Chrome recommended
 - **Categories** — add, rename, delete (delete blocked while a category is in use)
 - **Dashboard** — month vs all-time totals, per-category bars, recent entries
 - **Filters** — by category, date range, search text; combinable
+- **Delete controls** — per-row × next to each entry, and a Delete all button (wipes entries + photos, keeps categories)
 - **PDF report** — summary page plus one page per entry (receipt photo included, or `[no photo]`)
 - **XLSX report** — Entries / By Category / By Month sheets
 - **Backup & restore** — full ZIP backup (entries, categories, photos) and restore from a ZIP
@@ -137,6 +138,9 @@ Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (again
 14. Wipe site data → restore from backup → entries/photos/categories back (duplicate ids skipped when re-restored)
 15. Install to home screen; reload offline — app shell + exports work
 16. Legacy `old.html` still works via double-click
+17. Per-row × on an entry row deletes it (photo record gone too) without opening the modal
+18. Delete all wipes every entry + photo, keeps categories
+19. Detail modal on a phone: photo, details, and buttons all visible and reachable
 
 ## Testing
 
