@@ -23,7 +23,7 @@
   function renderActive() {
     if (state.activeTab === 'home') renderHome();
     if (state.activeTab === 'entries') renderEntries();
-    if (state.activeTab === 'reports') renderCategories();
+    if (state.activeTab === 'reports') { renderReports(); renderCategories(); }
   }
 
   let homePeriod = 'month'; // 'month' | 'all'
@@ -141,6 +141,113 @@
     fcat2.innerHTML = '<option value="">All categories</option>' + opts;
     if ([...fcat2.options].some(o => o.value === cur2)) fcat2.value = cur2;
   };
+
+  // ---- Reports & backup (Phase 2) ----
+
+  function renderReports() {
+    const from = document.getElementById('report-from').value || null;
+    const to = document.getElementById('report-to').value || null;
+    const rows = filterByDateRange(state.entries, from, to);
+    const summary = document.getElementById('report-summary');
+    summary.textContent = rows.length
+      ? `${rows.length} entries · ${formatCents(grandTotal(rows))} in period`
+      : 'No entries in this period.';
+  }
+
+  document.getElementById('report-from').addEventListener('change', renderReports);
+  document.getElementById('report-to').addEventListener('change', renderReports);
+  document.getElementById('report-all-time').onclick = () => {
+    document.getElementById('report-from').value = '';
+    document.getElementById('report-to').value = '';
+    renderReports();
+  };
+
+  async function runExport(kind) {
+    const from = document.getElementById('report-from').value || null;
+    const to = document.getElementById('report-to').value || null;
+    const rows = filterByDateRange(state.entries, from, to);
+    if (!rows.length) return alert('No entries in the selected period.');
+    const status = document.getElementById('report-status');
+    status.textContent = kind === 'pdf' ? 'Preparing PDF…' : 'Preparing XLSX…';
+    try {
+      if (kind === 'pdf') {
+        await SEReports.exportPdf({
+          entries: rows,
+          categories: state.categories,
+          from,
+          to,
+          onProgress: (i, n) => { status.textContent = 'Embedding photo ' + i + '/' + n + '…'; },
+        });
+        status.textContent = 'PDF saved — check your downloads.';
+      } else {
+        await SEReports.exportXlsx({ entries: rows, categories: state.categories, from, to });
+        status.textContent = 'XLSX saved — check your downloads.';
+      }
+    } catch (err) {
+      status.textContent = '';
+      alert('Export failed: ' + err.message);
+    }
+  }
+
+  document.getElementById('export-pdf-btn').onclick = () => runExport('pdf');
+  document.getElementById('export-xlsx-btn').onclick = () => runExport('xlsx');
+
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  function todayLocal() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  }
+
+  document.getElementById('backup-btn').onclick = async () => {
+    const status = document.getElementById('report-status');
+    status.textContent = 'Preparing backup…';
+    try {
+      const photoIds = [...new Set(state.entries.map(e => e.photoId).filter(Boolean))];
+      const photos = [];
+      for (const id of photoIds) {
+        const p = await SEDB.getPhoto(id);
+        if (p) photos.push(p);
+      }
+      const blob = await SEBackup.createBackupZip(state.categories, state.entries, photos);
+      downloadBlob(blob, 'simpleexpense-backup-' + todayLocal() + '.zip');
+      status.textContent = 'Backup saved — check your downloads.';
+    } catch (err) {
+      status.textContent = '';
+      alert('Backup failed: ' + err.message);
+    }
+  };
+
+  document.getElementById('restore-btn').onclick = () => {
+    if (!confirm('Import entries, categories and photos from a backup ZIP?\nExisting items with the same id are skipped — nothing is overwritten.')) return;
+    document.getElementById('restore-file').click();
+  };
+
+  document.getElementById('restore-file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = ''; // allow re-picking the same file
+    if (!file) return;
+    const status = document.getElementById('report-status');
+    try {
+      const res = await SEBackup.restoreFromZip(file, t => { status.textContent = t; });
+      status.textContent = '';
+      alert(SEBackup.summarizeRestore(res.added, res.skipped, res.missingPhotos));
+      await App.refresh();
+    } catch (err) {
+      status.textContent = '';
+      alert('Restore aborted: ' + err.message);
+    }
+  });
 
   const entryModal = document.getElementById('entry-modal');
   const fCategory = document.getElementById('f-category');
