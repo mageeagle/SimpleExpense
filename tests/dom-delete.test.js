@@ -57,3 +57,20 @@ test('per-row × deletes the entry without opening the detail modal', async () =
   assert.strictEqual(doc.getElementById('detail-modal').hidden, true,
     '× must not open the detail modal');
 });
+
+test('Delete all wipes every entry but keeps categories', async () => {
+  const window = loadApp();
+  const doc = window.document;
+  await tick(100);
+  await seedEntry(window, 'lunch');
+  await seedEntry(window, 'dinner');
+
+  window.App.showTab('entries');
+  await tick(50);
+
+  doc.getElementById('delete-all-btn').click();
+  await tick(300);
+
+  assert.strictEqual((await window.SEDB.listEntries()).length, 0);
+  assert.strictEqual((await window.SEDB.listCategories()).length, 1);
+});

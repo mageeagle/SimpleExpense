@@ -476,6 +476,18 @@
   }
   document.getElementById('filter-search').addEventListener('input', renderEntries);
 
+  document.getElementById('delete-all-btn').onclick = async () => {
+    const n = state.entries.length;
+    if (!n) return;
+    if (!confirm('Delete ALL ' + n + ' entries? Their photos are removed too. Categories are kept. This cannot be undone.')) return;
+    try {
+      await SEDB.deleteAllEntries();
+      await App.refresh();
+    } catch (err) {
+      alert('Could not delete: ' + err.message);
+    }
+  };
+
   async function openDetail(id) {
     const e = state.entries.find(x => x.id === id);
     const modal = document.getElementById('detail-modal');

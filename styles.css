@@ -133,3 +133,6 @@ header h1 {
 
 /* ===== Delete controls ===== */
 .entry-row .row-delete { background: none; color: #c0392b; border: none; }
+.entries-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.entries-toolbar .btn-primary { flex: 1; }
+#delete-all-btn { background: none; color: #c0392b; }
