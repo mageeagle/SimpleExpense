@@ -136,3 +136,5 @@ header h1 {
 .entries-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
 .entries-toolbar .btn-primary { flex: 1; }
 #delete-all-btn { background: none; color: #c0392b; }
+
+#detail-photo { max-width: 100%; height: auto; border-radius: 4px; margin-bottom: 8px; }
