@@ -1,7 +1,15 @@
 // SimpleExpense service worker — offline cache.
 // Precaches all local app assets plus the three pinned CDN libraries.
+// Bump CACHE_NAME on every deploy so installed clients flush stale assets.
 
-const CACHE_NAME = 'simpleexpense-v1';
+const CACHE_NAME = 'simpleexpense-v2';
+
+// Pinned CDN libraries never change: safe to cache forever.
+const CDN_URLS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+];
 
 const PRECACHE_URLS = [
   './',
@@ -17,9 +25,7 @@ const PRECACHE_URLS = [
   './reports.js',
   './backup.js',
   './app.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-  'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+  ...CDN_URLS
 ];
 
 self.addEventListener('install', (event) => {
@@ -52,17 +58,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Everything else: cache-first, storing successful responses.
+  // Pinned CDN libraries never change: cache-first.
+  if (CDN_URLS.includes(request.url)) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetch(request))
+    );
+    return;
+  }
+
+  // Local app assets: network-first so new deploys reach installed
+  // clients immediately; fall back to cache when offline.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
+    fetch(request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(request))
   );
 });
