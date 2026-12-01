@@ -138,3 +138,7 @@ header h1 {
 #delete-all-btn { background: none; color: #c0392b; }
 
 #detail-photo { max-width: 100%; height: auto; border-radius: 4px; margin-bottom: 8px; }
+
+/* Currency selector (global currency feature) */
+header { display: flex; align-items: center; justify-content: space-between; }
+.currency-select { background: white; color: #2c3e50; border: none; border-radius: 6px; font-size: 1rem; padding: 6px 8px; }

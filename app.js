@@ -2,10 +2,27 @@
   const App = {};
   let state = { entries: [], categories: [], activeTab: 'home', currency: 'USD' };
 
+  const CURRENCIES = ['AED','AUD','BRL','CAD','CHF','CNY','CZK','DKK','EUR','GBP','HKD','IDR','INR','JPY','KRW','MXN','MYR','NOK','NZD','PHP','PLN','SAR','SGD','SEK','THB','TRY','USD','VND','ZAR'];
+
+  const currencySelect = document.getElementById('currency-select');
+  currencySelect.innerHTML = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  currencySelect.onchange = async (e) => {
+    try {
+      await SEDB.setCurrency(e.target.value);
+      state.currency = e.target.value;
+      renderActive();
+    } catch (err) {
+      alert('Could not change currency: ' + err.message);
+    }
+  };
+
   async function loadData() {
     await SEDB.open();
     state.entries = await SEDB.listEntries();
     state.categories = await SEDB.listCategories();
+    const saved = await SEDB.getCurrency();
+    state.currency = isSupportedCurrency(saved) ? saved : 'USD';
+    currencySelect.value = state.currency;
   }
 
   App.refresh = async function () {
