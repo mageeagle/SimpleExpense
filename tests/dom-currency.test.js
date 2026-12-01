@@ -11,6 +11,12 @@ function loadApp() {
   const dom = new JSDOM(html, { url: 'http://localhost/', runScripts: 'outside-only' });
   const { window } = dom;
   window.indexedDB = new IDBFactory(); // fresh DB per app load
+  // Pin the harness to en-US so assertions hold regardless of the host's
+  // default locale. The app itself formats with the host default (unchanged).
+  const RealNumberFormat = window.Intl.NumberFormat;
+  window.Intl.NumberFormat = function (locale, opts) {
+    return new RealNumberFormat(locale === undefined ? 'en-US' : locale, opts);
+  };
   for (const f of ['money.js', 'aggregate.js', 'db.js', 'photos.js', 'app.js']) {
     window.eval(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
   }
@@ -18,12 +24,6 @@ function loadApp() {
 }
 
 const tick = ms => new Promise(r => setTimeout(r, ms));
-
-// The app formats with the host's default locale (formatCents is called
-// without a locale), so derive the expected strings from that same default
-// instead of pinning a locale. On an en-US host this yields '$1,500.50'.
-const formatHost = (window, currency) =>
-  new window.Intl.NumberFormat(undefined, { style: 'currency', currency }).format(1500.5);
 
 test('currency select shows USD by default and renders amounts with symbol', async () => {
   const window = loadApp();
@@ -36,7 +36,7 @@ test('currency select shows USD by default and renders amounts with symbol', asy
   const cat = await window.SEDB.addCategory({ name: 'Food' });
   await window.SEDB.addEntry({ id: 'e1', amountCents: 150050, description: 'lunch', categoryId: cat.id, date: '2026-12-01', createdAt: new Date().toISOString(), photoId: null });
   await window.App.refresh();
-  assert.strictEqual(doc.getElementById('home-total').textContent, formatHost(window, 'USD'));
+  assert.strictEqual(doc.getElementById('home-total').textContent, '$1,500.50');
 });
 
 test('changing the currency persists and re-renders all amounts', async () => {
@@ -52,5 +52,5 @@ test('changing the currency persists and re-renders all amounts', async () => {
   sel.dispatchEvent(new window.Event('change', { bubbles: true }));
   await tick(200);
   assert.strictEqual(await window.SEDB.getCurrency(), 'EUR');
-  assert.strictEqual(doc.getElementById('home-total').textContent, formatHost(window, 'EUR'));
+  assert.strictEqual(doc.getElementById('home-total').textContent, '€1,500.50');
 });
