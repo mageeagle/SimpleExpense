@@ -1,6 +1,6 @@
 (function () {
   const App = {};
-  let state = { entries: [], categories: [], activeTab: 'home' };
+  let state = { entries: [], categories: [], activeTab: 'home', currency: 'USD' };
 
   async function loadData() {
     await SEDB.open();
@@ -45,7 +45,7 @@
       : null;
     const rows = filterByDateRange(state.entries, from, null);
 
-    document.getElementById('home-total').textContent = formatCents(grandTotal(rows));
+    document.getElementById('home-total').textContent = formatCents(grandTotal(rows), state.currency);
 
     const cats = totalsByCategory(rows, state.categories);
     const max = cats.length ? cats[0].total : 0;
@@ -56,7 +56,7 @@
     } else {
       for (const c of cats) {
         const li = document.createElement('li');
-        li.innerHTML = `<span>${escapeHtml(c.name)}</span><span>${formatCents(c.total)}</span>`;
+        li.innerHTML = `<span>${escapeHtml(c.name)}</span><span>${formatCents(c.total, state.currency)}</span>`;
         const bar = document.createElement('div');
         bar.className = 'cat-bar';
         bar.style.width = (max ? Math.max(4, Math.round((c.total / max) * 100)) : 0) + '%';
@@ -70,7 +70,7 @@
     for (const e of state.entries.slice(0, 5)) {
       const li = document.createElement('li');
       const catName = (state.categories.find(c => c.id === e.categoryId) || { name: '?' }).name;
-      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${escapeHtml(catName)})</em></span><span>${formatCents(e.amountCents)}</span>`;
+      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${escapeHtml(catName)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
       li.onclick = () => openDetail(e.id);
       recent.appendChild(li);
     }
@@ -150,7 +150,7 @@
     const rows = filterByDateRange(state.entries, from, to);
     const summary = document.getElementById('report-summary');
     summary.textContent = rows.length
-      ? `${rows.length} entries · ${formatCents(grandTotal(rows))} in period`
+      ? `${rows.length} entries · ${formatCents(grandTotal(rows), state.currency)} in period`
       : 'No entries in this period.';
   }
 
@@ -176,6 +176,7 @@
           categories: state.categories,
           from,
           to,
+          currency: state.currency,
           onProgress: (i, n) => { status.textContent = 'Embedding photo ' + i + '/' + n + '…'; },
         });
         status.textContent = 'PDF saved — check your downloads.';
@@ -441,7 +442,7 @@
     for (const e of rows) {
       const li = document.createElement('li');
       li.className = 'entry-row';
-      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents)}</span>`;
+      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
       const del = document.createElement('button');
       del.className = 'btn-small danger row-delete';
       del.textContent = '×';
@@ -499,7 +500,7 @@
       <dt>Date</dt><dd>${e.date}</dd>
       <dt>Description</dt><dd>${escapeHtml(e.description)}</dd>
       <dt>Category</dt><dd>${escapeHtml(catName)}</dd>
-      <dt>Amount</dt><dd>${formatCents(e.amountCents)}</dd>`;
+      <dt>Amount</dt><dd>${formatCents(e.amountCents, state.currency)}</dd>`;
     let p = null;
     try { p = e.photoId ? await SEDB.getPhoto(e.photoId) : null; }
     catch (err) { alert('Could not load photo: ' + err.message); }

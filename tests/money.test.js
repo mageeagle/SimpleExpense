@@ -2,19 +2,29 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { formatCents, parseAmountToCents } = require('../money.js');
 
-test('formatCents basic', () => {
-  assert.strictEqual(formatCents(150050), '1,500.50');
+test('formatCents USD with locale en', () => {
+  assert.strictEqual(formatCents(150050, 'USD', 'en'), '$1,500.50');
 });
 test('formatCents zero', () => {
-  assert.strictEqual(formatCents(0), '0.00');
+  assert.strictEqual(formatCents(0, 'USD', 'en'), '$0.00');
 });
-test('formatCents small amount keeps two decimals', () => {
-  assert.strictEqual(formatCents(5), '0.05');
-  assert.strictEqual(formatCents(50), '0.50');
+test('formatCents EUR symbol placement', () => {
+  assert.strictEqual(formatCents(5, 'EUR', 'en'), '€0.05');
 });
-test('formatCents groups thousands', () => {
-  assert.strictEqual(formatCents(1000000), '10,000.00');
-  assert.strictEqual(formatCents(123456789), '1,234,567.89');
+test('formatCents JPY rounds to whole units', () => {
+  assert.strictEqual(formatCents(150099, 'JPY', 'en'), '¥1,501');
+});
+test('formatCents negative', () => {
+  assert.strictEqual(formatCents(-150050, 'USD', 'en'), '-$1,500.50');
+});
+test('formatCents throws on invalid cents', () => {
+  assert.throws(() => formatCents('x', 'USD'), /Invalid cents value/);
+});
+test('formatCents requires a currency', () => {
+  assert.throws(() => formatCents(150050), RangeError);
+});
+test('formatCents rejects unsupported currency codes', () => {
+  assert.throws(() => formatCents(100, 'XXX'), RangeError);
 });
 test('parseAmountToCents integer string', () => {
   assert.strictEqual(parseAmountToCents('15'), 1500);

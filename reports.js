@@ -88,7 +88,7 @@
     });
   }
 
-  async function exportPdf({ entries, categories, from, to, onProgress }) {
+  async function exportPdf({ entries, categories, from, to, currency, onProgress }) {
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
     const MARGIN = 15;
     const CONTENT_W = 180; // A4 width (210 mm) minus both margins
@@ -112,7 +112,7 @@
     doc.setFillColor(52, 152, 219);
     doc.rect(MARGIN, y, CONTENT_W, 10, 'F');
     doc.setTextColor(255, 255, 255);
-    doc.text(`Total: ${formatCents(Agg.grandTotal(entries))}`, MARGIN + 3, y + 7);
+    doc.text(`Total: ${formatCents(Agg.grandTotal(entries), currency)}`, MARGIN + 3, y + 7);
     y += 18;
 
     // Category table: header row in the header color, data rows alternating.
@@ -130,7 +130,7 @@
         doc.rect(MARGIN, y, CONTENT_W, 8, 'F');
       }
       doc.text(c.name, MARGIN + 3, y + 5.5);
-      doc.text(formatCents(c.total), MARGIN + 120, y + 5.5);
+      doc.text(formatCents(c.total, currency), MARGIN + 120, y + 5.5);
       y += 8;
     });
 
@@ -163,7 +163,7 @@
       doc.text(e.date, MARGIN, ty); ty += 7;
       doc.text(e.description, MARGIN, ty); ty += 7;
       doc.text(categoryNameOf(e.categoryId, categories), MARGIN, ty); ty += 7;
-      doc.text(formatCents(e.amountCents), MARGIN, ty);
+      doc.text(formatCents(e.amountCents, currency), MARGIN, ty);
     }
 
     doc.save(reportFileName('pdf', from, to));

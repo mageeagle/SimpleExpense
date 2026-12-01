@@ -1,14 +1,26 @@
 // Pure money helpers. Browser global + Node module (UMD guard at bottom).
 
-function formatCents(cents) {
+const formatters = new Map();
+
+// Newer ICU renders unknown-but-well-formed codes (e.g. 'XXX') as '¤'
+// instead of throwing, so check membership where the engine exposes it.
+let supportedCurrencies = null;
+
+function formatCents(cents, currency, locale) {
   const n = Math.round(Number(cents));
   if (!Number.isFinite(n)) throw new Error('Invalid cents value');
-  const sign = n < 0 ? '-' : '';
-  const abs = Math.abs(n);
-  const whole = Math.floor(abs / 100);
-  const frac = String(abs % 100).padStart(2, '0');
-  const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return sign + grouped + '.' + frac;
+  if (typeof currency !== 'string') throw new RangeError('currency is required');
+  const key = (locale || '') + '|' + currency;
+  let f = formatters.get(key);
+  if (!f) {
+    if (typeof Intl.supportedValuesOf === 'function') {
+      if (!supportedCurrencies) supportedCurrencies = new Set(Intl.supportedValuesOf('currency'));
+      if (!supportedCurrencies.has(currency)) throw new RangeError('Unsupported currency code: ' + currency);
+    }
+    f = new Intl.NumberFormat(locale, { style: 'currency', currency });
+    formatters.set(key, f);
+  }
+  return f.format(n / 100);
 }
 
 function parseAmountToCents(input) {
