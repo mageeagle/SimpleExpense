@@ -118,3 +118,23 @@ test('putCategory stores a raw record without the name-uniqueness check', async 
   const all = await SEDB.listCategories();
   assert.ok(all.some(c => c.id === 'raw-1'));
 });
+
+test('getCurrency defaults to USD on a fresh database', async () => {
+  await SEDB.open();
+  assert.strictEqual(await SEDB.getCurrency(), 'USD');
+});
+
+test('setCurrency round-trips', async () => {
+  await SEDB.setCurrency('EUR');
+  assert.strictEqual(await SEDB.getCurrency(), 'EUR');
+});
+
+test('setCurrency rejects malformed codes', async () => {
+  await assert.rejects(SEDB.setCurrency('usd'), /invalid currency/);
+  await assert.rejects(SEDB.setCurrency('US$'), /invalid currency/);
+  await assert.rejects(SEDB.setCurrency(123), /invalid currency/);
+});
+
+test('setCurrency rejects codes Intl does not support', async () => {
+  await assert.rejects(SEDB.setCurrency('AAA'), /unsupported currency/);
+});

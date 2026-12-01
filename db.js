@@ -1,7 +1,12 @@
 // IndexedDB wrapper. Browser global + Node module (UMD guard at bottom).
 (function () {
   const DB_NAME = 'simpleexpense';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
+  // money.js loads before db.js in index.html, so the browser gets the
+  // global function; Node tests get it through require.
+  const { isSupportedCurrency } = (typeof module !== 'undefined' && module.exports)
+    ? require('./money.js')
+    : window;
   let dbPromise = null;
 
   function newId() {
@@ -24,6 +29,9 @@
           }
           if (!db.objectStoreNames.contains('categories')) {
             db.createObjectStore('categories', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('settings')) {
+            db.createObjectStore('settings', { keyPath: 'id' });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -119,6 +127,18 @@
       // no index defined; filter client-side (fine at personal-app scale)
       const all = await wrap(idx.getAll());
       return all.filter(e => e.categoryId === categoryId).length;
+    },
+
+    async getCurrency() {
+      const db = await open();
+      const rec = await wrap(tx(db, 'settings', 'readonly').get('global'));
+      return rec && rec.currency ? rec.currency : 'USD';
+    },
+    async setCurrency(code) {
+      if (typeof code !== 'string' || !/^[A-Z]{3}$/.test(code)) throw new Error('invalid currency: ' + code);
+      if (!isSupportedCurrency(code)) throw new Error('unsupported currency: ' + code);
+      const db = await open();
+      await wrap(tx(db, 'settings', 'readwrite').put({ id: 'global', currency: code }));
     },
 
     async savePhoto(id, blob, width, height) {

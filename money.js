@@ -4,7 +4,22 @@ const formatters = new Map();
 
 // Newer ICU renders unknown-but-well-formed codes (e.g. 'XXX') as '¤'
 // instead of throwing, so check membership where the engine exposes it.
+// The try/catch fallback preserves the old behavior on engines without
+// Intl.supportedValuesOf (their Intl.NumberFormat throws on invalid codes).
 let supportedCurrencies = null;
+
+function isSupportedCurrency(code) {
+  if (typeof Intl.supportedValuesOf === 'function') {
+    if (!supportedCurrencies) supportedCurrencies = new Set(Intl.supportedValuesOf('currency'));
+    return supportedCurrencies.has(code);
+  }
+  try {
+    new Intl.NumberFormat(undefined, { style: 'currency', currency: code });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function formatCents(cents, currency, locale) {
   const n = Math.round(Number(cents));
@@ -13,10 +28,7 @@ function formatCents(cents, currency, locale) {
   const key = (locale || '') + '|' + currency;
   let f = formatters.get(key);
   if (!f) {
-    if (typeof Intl.supportedValuesOf === 'function') {
-      if (!supportedCurrencies) supportedCurrencies = new Set(Intl.supportedValuesOf('currency'));
-      if (!supportedCurrencies.has(currency)) throw new RangeError('Unsupported currency code: ' + currency);
-    }
+    if (!isSupportedCurrency(currency)) throw new RangeError('Unsupported currency code: ' + currency);
     f = new Intl.NumberFormat(locale, { style: 'currency', currency });
     formatters.set(key, f);
   }
@@ -35,5 +47,5 @@ function parseAmountToCents(input) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { formatCents, parseAmountToCents };
+  module.exports = { formatCents, parseAmountToCents, isSupportedCurrency };
 }
