@@ -105,6 +105,8 @@
     doc.setFontSize(11);
     doc.text(from || to ? `${from || 'begin'} – ${to || 'end'}` : 'All time', MARGIN, y);
     y += 7;
+    doc.text('Currency: ' + currency, MARGIN, y);
+    y += 7;
     doc.text(`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`, MARGIN, y);
     y += 10;
 

@@ -28,9 +28,10 @@ Then open `http://localhost:8000/index.html` in your browser (Chrome recommended
 - **Dashboard** — month vs all-time totals, per-category bars, recent entries
 - **Filters** — by category, date range, search text; combinable
 - **Delete controls** — per-row × next to each entry, and a Delete all button (wipes entries + photos, keeps categories)
+- **Global currency** — one editable currency for the whole database (select in the header); shown on every amount, in PDF reports, and in backups
 - **PDF report** — summary page plus one page per entry (receipt photo included, or `[no photo]`)
 - **XLSX report** — Entries / By Category / By Month sheets
-- **Backup & restore** — full ZIP backup (entries, categories, photos) and restore from a ZIP
+- **Backup & restore** — full ZIP backup (entries, categories, photos, settings) and restore from a ZIP
 - **Installable PWA** — add to home screen; works offline after the first load
 - **Persistence** — offline-first; everything stored locally in IndexedDB
 
@@ -50,15 +51,21 @@ Receipt photos are processed before storage:
 
 The Reports tab has a date-range picker with an **All time** button that scopes both exports:
 
-- **Export PDF report** — page 1 is a summary (entry count, grand total, per-category table), followed by one page per entry with its receipt photo (or a `[no photo]` note) and date/description/category/amount.
-- **Export XLSX report** — three sheets: **Entries** (date, description, category, amount), **By Category** (total and % of total), **By Month** (monthly totals broken down by category). Amounts are number-formatted.
+- **Export PDF report** — page 1 is a summary (period, active currency, entry count, grand total, per-category table), followed by one page per entry with its receipt photo (or a `[no photo]` note) and date/description/category/amount. Amounts are formatted in the active currency.
+- **Export XLSX report** — three sheets: **Entries** (date, description, category, amount), **By Category** (total and % of total), **By Month** (monthly totals broken down by category). Amounts stay number-formatted and locale-neutral (no currency symbol).
 
 Files download as `simpleexpense-report-all.pdf` / `.xlsx`, or `simpleexpense-report-<from>-to-<to>.pdf` / `.xlsx` when a range is set.
 
+**Currency symbols in PDFs:** jsPDF's built-in fonts only cover the WinAnsi character set, so five currencies in the app's list — ₹ (INR), ₩ (KRW), ฿ (THB), ₱ (PHP), and ₫ (VND) — render their symbols incorrectly in PDF reports. Everything else (the `Currency:` line, XLSX exports, and the app UI) is unaffected.
+
 ## Backup & Restore
 
-- **Backup (ZIP)** downloads a ZIP containing `backup.json` (schema version, export timestamp, categories, entries) plus every receipt photo as `photos/<id>.jpg`.
-- **Restore** picks a backup ZIP, validates it, and imports entries, categories, and photos. Existing items with the same id are skipped — nothing is overwritten — and a summary alert reports how many were imported, skipped, and missing.
+- **Backup (ZIP)** downloads a ZIP containing `backup.json` (schema version, export timestamp, settings, categories, entries) plus every receipt photo as `photos/<id>.jpg`. The `settings` field carries the active currency.
+- **Restore** picks a backup ZIP, validates it, and imports entries, categories, and photos. Existing items with the same id are skipped — nothing is overwritten — and a summary alert reports how many were imported, skipped, and missing. A backup that includes currency settings restores them; restoring a pre-currency backup leaves the current currency unchanged.
+
+## Known Limitations
+
+- Changing the currency while the detail modal is open leaves the old symbol until the modal is closed and reopened.
 
 ## PWA
 
@@ -141,6 +148,9 @@ Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (again
 17. Per-row × on an entry row deletes it (photo record gone too) without opening the modal
 18. Delete all wipes every entry + photo, keeps categories
 19. Detail modal on a phone: photo, details, and buttons all visible and reachable
+20. Currency select in header: change it → all amounts re-render with the new symbol; persists across reload
+21. PDF report shows formatted amounts plus a `Currency:` line
+22. Backup ZIP's `backup.json` contains `settings`; restoring an old backup does not change the current currency
 
 ## Testing
 
