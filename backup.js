@@ -3,12 +3,21 @@
   const DB = (typeof module !== 'undefined' && module.exports)
     ? require('./db.js')
     : window.SEDB;
+  const { isSupportedCurrency } = (typeof module !== 'undefined' && module.exports)
+    ? require('./money.js')
+    : window;
 
   const SCHEMA_VERSION = 1;
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-  function serializeBackup(categories, entries, exportedAtIso) {
-    return { schemaVersion: SCHEMA_VERSION, exportedAt: exportedAtIso, categories, entries };
+  function serializeBackup(settings, categories, entries, exportedAtIso) {
+    return { schemaVersion: SCHEMA_VERSION, exportedAt: exportedAtIso, settings, categories, entries };
+  }
+
+  function isValidSettings(s) {
+    return s !== null && typeof s === 'object' && !Array.isArray(s)
+      && typeof s.currency === 'string' && /^[A-Z]{3}$/.test(s.currency)
+      && isSupportedCurrency(s.currency);
   }
 
   function isNonEmptyString(v) {
@@ -44,6 +53,9 @@
     if (obj.schemaVersion !== SCHEMA_VERSION) {
       throw new Error('unsupported schema version ' + obj.schemaVersion);
     }
+    if (obj.settings !== undefined && !isValidSettings(obj.settings)) {
+      throw new Error('not a valid backup');
+    }
     if (!Array.isArray(obj.categories) || !Array.isArray(obj.entries)) {
       throw new Error('not a valid backup');
     }
@@ -53,7 +65,7 @@
     for (const e of obj.entries) {
       if (!isValidEntry(e)) throw new Error('not a valid backup');
     }
-    return { categories: obj.categories, entries: obj.entries };
+    return { categories: obj.categories, entries: obj.entries, settings: obj.settings || null };
   }
 
   function photoFileName(photoId) {
@@ -69,9 +81,9 @@
 
   // ---- Browser-only ----
 
-  async function createBackupZip(categories, entries, photos) {
+  async function createBackupZip(settings, categories, entries, photos) {
     const zip = new window.JSZip();
-    zip.file('backup.json', JSON.stringify(serializeBackup(categories, entries, new Date().toISOString())));
+    zip.file('backup.json', JSON.stringify(serializeBackup(settings, categories, entries, new Date().toISOString())));
     for (const p of photos) zip.file(photoFileName(p.id), p.blob);
     return zip.generateAsync({ type: 'blob' });
   }
@@ -126,6 +138,8 @@
       await DB.addEntry({ ...e, photoId });
       added += 1;
     }
+
+    if (data.settings && data.settings.currency) await DB.setCurrency(data.settings.currency);
 
     return { added, skipped, missingPhotos };
   }

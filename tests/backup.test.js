@@ -9,10 +9,31 @@ const entries = [{
 }];
 
 test('serializeBackup -> parseBackup round-trip', () => {
-  const json = JSON.stringify(SEBackup.serializeBackup(cats, entries, '2026-11-28T00:00:00Z'));
+  const json = JSON.stringify(SEBackup.serializeBackup({ currency: 'EUR' }, cats, entries, '2026-11-28T00:00:00Z'));
   const back = SEBackup.parseBackup(json);
   assert.deepStrictEqual(back.categories, cats);
   assert.deepStrictEqual(back.entries, entries);
+  assert.deepStrictEqual(back.settings, { currency: 'EUR' });
+});
+
+test('serializeBackup includes settings', () => {
+  const json = JSON.stringify(SEBackup.serializeBackup({ currency: 'EUR' }, cats, entries, '2026-12-01T00:00:00Z'));
+  assert.deepStrictEqual(SEBackup.parseBackup(json).settings, { currency: 'EUR' });
+});
+
+test('parseBackup defaults settings to null for old backups', () => {
+  const old = JSON.stringify({ schemaVersion: 1, exportedAt: 'x', categories: [], entries: [] });
+  assert.strictEqual(SEBackup.parseBackup(old).settings, null);
+});
+
+test('parseBackup rejects malformed settings', () => {
+  assert.throws(() => SEBackup.parseBackup(JSON.stringify({ schemaVersion: 1, categories: [], entries: [], settings: { currency: 'usd' } })), /not a valid backup/);
+  assert.throws(() => SEBackup.parseBackup(JSON.stringify({ schemaVersion: 1, categories: [], entries: [], settings: { currency: 5 } })), /not a valid backup/);
+  assert.throws(() => SEBackup.parseBackup(JSON.stringify({ schemaVersion: 1, categories: [], entries: [], settings: 'USD' })), /not a valid backup/);
+});
+
+test('parseBackup rejects well-formed but unsupported currency codes', () => {
+  assert.throws(() => SEBackup.parseBackup(JSON.stringify({ schemaVersion: 1, categories: [], entries: [], settings: { currency: 'ZZZ' } })), /not a valid backup/);
 });
 
 test('parseBackup rejects bad schema version', () => {

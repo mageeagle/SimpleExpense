@@ -237,7 +237,7 @@
         const p = await SEDB.getPhoto(id);
         if (p) photos.push(p);
       }
-      const blob = await SEBackup.createBackupZip(state.categories, state.entries, photos);
+      const blob = await SEBackup.createBackupZip({ currency: state.currency }, state.categories, state.entries, photos);
       downloadBlob(blob, 'simpleexpense-backup-' + todayLocal() + '.zip');
       status.textContent = 'Backup saved — check your downloads.';
     } catch (err) {
