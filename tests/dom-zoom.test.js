@@ -55,6 +55,34 @@ test('tapping a detail photo opens the zoom overlay with the same image', async 
   assert.strictEqual(doc.getElementById('zoom-img').src, photo.src, 'zoom shows the tapped image');
 });
 
+test('tapping the entry-form preview opens the zoom overlay', async () => {
+  const window = loadApp();
+  const doc = window.document;
+  await tick(100);
+  window.App.showTab('entries');
+  doc.getElementById('add-entry-btn').click();
+  const preview = doc.getElementById('photo-preview');
+  // Simulate a processed photo already showing in the preview slot
+  // (the canvas pipeline is not available under jsdom).
+  preview.src = 'blob:fake-preview';
+  preview.hidden = false;
+  preview.click();
+  const zoom = doc.getElementById('zoom-overlay');
+  assert.strictEqual(zoom.hidden, false, 'zoom overlay should be visible');
+  assert.strictEqual(doc.getElementById('zoom-img').src, preview.src, 'zoom shows the tapped image');
+});
+
+test('closing the zoom revokes nothing (it borrows the image URL)', async () => {
+  const window = loadApp();
+  const doc = window.document;
+  await seedTwoEntries(window);
+  const photo = await openFirstDetail(window);
+  photo.click();
+  doc.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.strictEqual(doc.getElementById('zoom-overlay').hidden, true);
+  assert.strictEqual(window.__zoomStats().revoked, 0, 'borrowed URL must survive zoom close');
+});
+
 test('Escape closes the zoom overlay', async () => {
   const window = loadApp();
   const doc = window.document;

@@ -285,7 +285,8 @@
 
   // ---- Shared modal behavior ----
   // One open/close pair for both modals: scroll lock via body class,
-  // focus into the first field on open, back to the trigger on close.
+  // focus into the first focusable element on open, back to the trigger on
+  // close, and the modal's photo object URL revoked on every close path.
   let modalTrigger = null;
 
   function openModal(el, trigger) {
@@ -298,6 +299,8 @@
 
   function closeModal(el) {
     el.hidden = true;
+    if (el === entryModal) clearPhotoPreview();
+    else clearDetailPhoto();
     if (![...document.querySelectorAll('.modal')].some(m => !m.hidden)) {
       document.body.classList.remove('modal-open');
     }
@@ -324,7 +327,6 @@
   document.getElementById('edit-entry').onclick = () => {
     const id = document.getElementById('detail-modal').dataset.entryId;
     closeModal(document.getElementById('detail-modal'));
-    clearDetailPhoto();
     openEntryForm(id, document.getElementById('edit-entry'));
   };
 
@@ -592,10 +594,8 @@
     openModal(modal, trigger);
   }
 
-  document.getElementById('close-detail').onclick = () => {
+  document.getElementById('close-detail').onclick = () =>
     closeModal(document.getElementById('detail-modal'));
-    clearDetailPhoto();
-  };
 
   // ---- Tap-to-zoom overlay ----
   const zoomOverlay = document.getElementById('zoom-overlay');
@@ -624,7 +624,6 @@
     try {
       await SEDB.deleteEntry(id);
       closeModal(document.getElementById('detail-modal'));
-      clearDetailPhoto();
       await App.refresh();
     } catch (err) {
       alert('Could not delete: ' + err.message);

@@ -115,7 +115,7 @@ header h1 {
 /* ===== SimpleExpense app (Phase 1) ===== */
 .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--paper); border-top: 1px solid var(--rule); }
 .tab-btn { flex: 1; padding: 12px; border: none; background: none; font-size: 14px; color: var(--muted); }
-.tab-btn.active { color: var(--ink); font-weight: bold; box-shadow: inset 0 2px 0 var(--green); }
+.tab-btn.active { color: var(--ink); font-weight: bold; box-shadow: inset 0 -2px 0 var(--green); }
 .container { padding-bottom: 70px; }
 .big-total { font-size: 40px; font-weight: bold; text-align: center; margin: 16px 0; }
 .toggle-row { display: flex; justify-content: center; gap: 8px; }
@@ -244,13 +244,16 @@ body.modal-open {
     overflow: hidden;
 }
 
-/* Modal entrance: fade + slight rise, only in response to user action. */
+/* Modal: ink-tinted backdrop, paper card with a soft shadow. */
 #app .modal {
     background: rgba(33, 32, 28, 0.45);
 }
 
 #app .modal form,
 #app .modal > div {
+    background: var(--paper);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(33, 32, 28, 0.2);
     animation: modal-in 180ms ease-out;
 }
 
@@ -292,7 +295,7 @@ body.modal-open {
 
 /* Tabular monospace figures for every amount and date. */
 #app .num {
-    font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;
 }
 
@@ -300,12 +303,10 @@ body.modal-open {
     color: var(--muted);
 }
 
-/* Section headings: quiet ledger labels. */
+/* Section headings: quiet ledger labels, sentence case. */
 #app h2 {
-    font-size: 0.9rem;
+    font-size: 1.06rem; /* 17px */
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--muted);
     margin: 20px 0 8px;
 }
@@ -318,8 +319,6 @@ body.modal-open {
 }
 
 #app #home-total {
-    font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
     font-size: 44px;
     font-weight: 700;
     line-height: 1.1;

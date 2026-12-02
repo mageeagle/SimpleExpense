@@ -70,6 +70,40 @@ test('clicking inside the card does not close the modal', async () => {
   assert.strictEqual(doc.getElementById('entry-modal').hidden, false);
 });
 
+test('rapid open/close leaves no stuck scroll lock and keeps focus on the trigger', async () => {
+  const window = loadApp();
+  const doc = window.document;
+  await openEntriesTab(window);
+  for (let i = 0; i < 3; i++) {
+    doc.getElementById('add-entry-btn').click();
+    assert.ok(doc.body.classList.contains('modal-open'), `open #${i + 1}: locked`);
+    escapeKey(window);
+    assert.ok(!doc.body.classList.contains('modal-open'), `close #${i + 1}: unlocked`);
+  }
+  assert.strictEqual(doc.activeElement.id, 'add-entry-btn');
+});
+
+test('edit flow: detail → entry form prefilled, then Escape closes it', async () => {
+  const window = loadApp();
+  const doc = window.document;
+  await tick(100);
+  const cat = await window.SEDB.addCategory({ name: 'Food' });
+  await window.SEDB.addEntry({ id: 'e1', amountCents: 1234, description: 'x', categoryId: cat.id, date: '2026-12-01', createdAt: new Date().toISOString(), photoId: null });
+  await window.App.refresh();
+  window.App.showTab('entries');
+  doc.querySelector('#entry-list li').click();
+  await tick(50);
+  assert.strictEqual(doc.getElementById('detail-modal').hidden, false);
+  doc.getElementById('edit-entry').click();
+  assert.strictEqual(doc.getElementById('detail-modal').hidden, true, 'detail closed by edit');
+  assert.strictEqual(doc.getElementById('entry-modal').hidden, false);
+  assert.strictEqual(doc.activeElement.id, 'f-amount');
+  assert.strictEqual(doc.getElementById('f-amount').value, '12.34', 'form prefilled');
+  escapeKey(window);
+  assert.strictEqual(doc.getElementById('entry-modal').hidden, true);
+  assert.ok(!doc.body.classList.contains('modal-open'));
+});
+
 test('Escape closes the detail modal and restores focus to the row', async () => {
   const window = loadApp();
   const doc = window.document;
