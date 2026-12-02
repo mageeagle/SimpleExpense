@@ -289,3 +289,119 @@ body.modal-open {
     width: auto;
     height: auto;
 }
+
+/* Tabular monospace figures for every amount and date. */
+#app .num {
+    font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+#app .num.date {
+    color: var(--muted);
+}
+
+/* Section headings: quiet ledger labels. */
+#app h2 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 8px;
+}
+
+/* Home: receipt-total treatment — double rule above, big right-aligned figure. */
+#app .total-box {
+    border-top: 4px double var(--ink);
+    padding-top: 8px;
+    margin-top: 4px;
+}
+
+#app #home-total {
+    font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: right;
+    margin: 0;
+}
+
+/* Period toggle: segmented pill control. */
+#app .toggle-row {
+    display: inline-flex;
+    justify-content: flex-start;
+    gap: 0;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 2px;
+    margin-top: 8px;
+}
+
+#app .toggle-row .btn-small {
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 12px;
+}
+
+#app .toggle-row .btn-small.active {
+    background: #E1EAE3; /* green tint */
+    color: var(--ink);
+}
+
+/* Category rows: name + dot left, figure right, thin bar below at full width. */
+#app .cat-list li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 2px 8px;
+    border-bottom: 1px solid var(--rule);
+}
+
+#app .cat-list .cat-bar {
+    grid-column: 1 / -1;
+    height: 4px;
+    border-radius: 2px;
+    margin-top: 2px;
+}
+
+/* Recent + entry rows: hairline separators, tappable. */
+#app .recent-list li,
+#app .entry-list li {
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+}
+
+#app .row-delete {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 6px;
+}
+
+/* Reports: calm two-by-two action group. */
+#app .export-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* Detail modal meta: tidy two-column definition list. */
+#app #detail-meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 12px 0;
+}
+
+#app #detail-meta dt {
+    color: var(--muted);
+    font-size: 0.85em;
+}
+
+#app #detail-meta dd {
+    color: var(--ink);
+    margin: 0;
+}

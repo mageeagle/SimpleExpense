@@ -151,6 +151,12 @@ Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (again
 20. Currency select in header: change it → all amounts re-render with the new symbol; persists across reload
 21. PDF report shows formatted amounts plus a `Currency:` line
 22. Backup ZIP's `backup.json` contains `settings`; restoring an old backup does not change the current currency
+23. Tall receipt in the entry modal: preview stays ≤ half the screen tall, Save reachable without scrolling through the image
+24. Tap-to-zoom: tapping a receipt opens full-size view; tap backdrop or press Escape closes it; page behind doesn't scroll
+25. Escape / backdrop tap close both modals; focus returns to the button or row that opened them
+26. Seven or more categories: every dot and bar has a distinct color from the six-color palette (seventh cycles back to green)
+27. Modal open/close animation is subtle; with `prefers-reduced-motion` set, modals appear instantly
+28. App works offline after the `simpleexpense-v3` cache update (install → reload offline → shell + photos render)
 
 ## Testing
 

@@ -80,7 +80,7 @@
     } else {
       for (const c of cats) {
         const li = document.createElement('li');
-        li.innerHTML = `<span>${escapeHtml(c.name)}</span><span>${formatCents(c.total, state.currency)}</span>`;
+        li.innerHTML = `<span><span class="cat-dot" style="background-color:${categoryColor(c.categoryId)}"></span>${escapeHtml(c.name)}</span><span class="num">${formatCents(c.total, state.currency)}</span>`;
         const bar = document.createElement('div');
         bar.className = 'cat-bar';
         bar.style.backgroundColor = categoryColor(c.categoryId);
@@ -96,7 +96,7 @@
       const li = document.createElement('li');
       li.tabIndex = -1; // focusable so closing the detail modal can return focus here
       const catName = (state.categories.find(c => c.id === e.categoryId) || { name: '?' }).name;
-      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${escapeHtml(catName)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
+      li.innerHTML = `<span><span class="num date">${e.date}</span> · ${escapeHtml(e.description)} <em>(${escapeHtml(catName)})</em></span><span class="num">${formatCents(e.amountCents, state.currency)}</span>`;
       li.onclick = () => openDetail(e.id, li);
       recent.appendChild(li);
     }
@@ -512,7 +512,7 @@
       const li = document.createElement('li');
       li.className = 'entry-row';
       li.tabIndex = -1; // focusable so closing the detail modal can return focus here
-      li.innerHTML = `<span><span class="cat-dot" style="background-color:${categoryColor(e.categoryId)}"></span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
+      li.innerHTML = `<span><span class="cat-dot" style="background-color:${categoryColor(e.categoryId)}"></span><span class="num date">${e.date}</span> · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span class="num">${formatCents(e.amountCents, state.currency)}</span>`;
       const del = document.createElement('button');
       del.className = 'btn-small danger row-delete';
       del.textContent = '×';
@@ -574,10 +574,10 @@
     const meta = document.getElementById('detail-meta');
     const catName = (state.categories.find(c => c.id === e.categoryId) || { name: '?' }).name;
     meta.innerHTML = `
-      <dt>Date</dt><dd>${e.date}</dd>
+      <dt>Date</dt><dd class="num date">${e.date}</dd>
       <dt>Description</dt><dd>${escapeHtml(e.description)}</dd>
       <dt>Category</dt><dd>${escapeHtml(catName)}</dd>
-      <dt>Amount</dt><dd>${formatCents(e.amountCents, state.currency)}</dd>`;
+      <dt>Amount</dt><dd class="num">${formatCents(e.amountCents, state.currency)}</dd>`;
     let p = null;
     try { p = e.photoId ? await SEDB.getPhoto(e.photoId) : null; }
     catch (err) { alert('Could not load photo: ' + err.message); }
