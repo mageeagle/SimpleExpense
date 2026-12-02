@@ -12,7 +12,7 @@ function loadApp() {
   const { window } = dom;
   window.indexedDB = new IDBFactory(); // fresh DB per app load
   window.confirm = () => true; // accept every confirmation dialog
-  for (const f of ['money.js', 'aggregate.js', 'db.js', 'photos.js', 'app.js']) {
+  for (const f of ['money.js', 'aggregate.js', 'db.js', 'photos.js', 'colors.js', 'app.js']) {
     window.eval(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
   }
   return window;

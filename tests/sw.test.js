@@ -98,6 +98,7 @@ test('install precaches all app assets into the versioned cache', async () => {
   assert.ok(name.startsWith('simpleexpense-v'), 'cache name should be versioned');
   const store = sb.cacheStore(name);
   assert.ok(store.has('./app.js'));
+  assert.ok(store.has('./colors.js'));
   assert.ok(store.has('./styles.css'));
   assert.ok(store.has('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
 });

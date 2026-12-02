@@ -43,6 +43,13 @@
     if (state.activeTab === 'reports') { renderReports(); renderCategories(); }
   }
 
+  // Categories are name-sorted by db.listCategories(), so this index is stable
+  // across renders; unknown ids fall back to the first palette color.
+  const categoryColor = id => {
+    const i = state.categories.findIndex(c => c.id === id);
+    return SEColors.colorForIndex(i < 0 ? 0 : i);
+  };
+
   let homePeriod = 'month'; // 'month' | 'all'
 
   document.querySelectorAll('#home-period-toggle .btn-small').forEach(btn => {
@@ -76,6 +83,7 @@
         li.innerHTML = `<span>${escapeHtml(c.name)}</span><span>${formatCents(c.total, state.currency)}</span>`;
         const bar = document.createElement('div');
         bar.className = 'cat-bar';
+        bar.style.backgroundColor = categoryColor(c.categoryId);
         bar.style.width = (max ? Math.max(4, Math.round((c.total / max) * 100)) : 0) + '%';
         li.appendChild(bar);
         ul.appendChild(li);
@@ -114,7 +122,7 @@
     for (const cat of state.categories) {
       const li = document.createElement('li');
       const count = state.entries.filter(e => e.categoryId === cat.id).length;
-      li.textContent = cat.name + ' (' + count + ')';
+      li.innerHTML = `<span><span class="cat-dot" style="background-color:${categoryColor(cat.id)}"></span>${escapeHtml(cat.name)} (${count})</span>`;
       const del = document.createElement('button');
       del.className = 'btn-small danger';
       del.textContent = 'Delete';
@@ -459,7 +467,7 @@
     for (const e of rows) {
       const li = document.createElement('li');
       li.className = 'entry-row';
-      li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
+      li.innerHTML = `<span><span class="cat-dot" style="background-color:${categoryColor(e.categoryId)}"></span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
       const del = document.createElement('button');
       del.className = 'btn-small danger row-delete';
       del.textContent = '×';
