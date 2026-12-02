@@ -287,6 +287,7 @@
   document.getElementById('edit-entry').onclick = () => {
     const id = document.getElementById('detail-modal').dataset.entryId;
     document.getElementById('detail-modal').hidden = true;
+    clearDetailPhoto();
     openEntryForm(id);
   };
 
@@ -295,8 +296,7 @@
     editingId = id;
     pendingPhoto = null;
     photoState = 'unchanged';
-    document.getElementById('photo-preview').hidden = true;
-    document.getElementById('remove-photo').hidden = true;
+    clearPhotoPreview();
     document.getElementById('grayscale-toggle').checked = false;
     const form = document.getElementById('entry-form');
     if (!id) {
@@ -315,7 +315,10 @@
     entryModal.hidden = false;
   }
 
-  function closeModal() { entryModal.hidden = true; }
+  function closeModal() {
+    entryModal.hidden = true;
+    clearPhotoPreview();
+  }
 
   // Derive the new-category field's visibility from the select's value.
   // Must also run when the form opens: no `change` event fires when the
@@ -331,6 +334,7 @@
   const preview = document.getElementById('photo-preview');
   const grayToggle = document.getElementById('grayscale-toggle');
   let rawFile = null;
+  let previewUrl = null; // object URL backing #photo-preview
 
   fPhoto.onchange = async () => {
     const file = fPhoto.files[0];
@@ -352,19 +356,27 @@
     showPhotoPreview(pendingPhoto.blob);
   }
 
+  // Replaces the current preview image, revoking the previous object URL so
+  // long sessions don't accumulate them.
   function showPhotoPreview(blob) {
-    const img = document.getElementById('photo-preview');
-    img.src = URL.createObjectURL(blob);
-    img.hidden = false;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(blob);
+    preview.src = previewUrl;
+    preview.hidden = false;
     document.getElementById('remove-photo').hidden = false;
+  }
+
+  function clearPhotoPreview() {
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    preview.hidden = true;
+    document.getElementById('remove-photo').hidden = true;
   }
 
   document.getElementById('remove-photo').onclick = () => {
     pendingPhoto = null;
     rawFile = null;
     fPhoto.value = '';
-    preview.hidden = true;
-    document.getElementById('remove-photo').hidden = true;
+    clearPhotoPreview();
     photoState = editingId ? 'removed' : 'unchanged';
   };
 
@@ -514,6 +526,13 @@
     }
   };
 
+  let detailUrl = null; // object URL backing #detail-photo
+
+  function clearDetailPhoto() {
+    if (detailUrl) { URL.revokeObjectURL(detailUrl); detailUrl = null; }
+    document.getElementById('detail-photo').hidden = true;
+  }
+
   async function openDetail(id) {
     const e = state.entries.find(x => x.id === id);
     const modal = document.getElementById('detail-modal');
@@ -529,13 +548,46 @@
     let p = null;
     try { p = e.photoId ? await SEDB.getPhoto(e.photoId) : null; }
     catch (err) { alert('Could not load photo: ' + err.message); }
-    if (p) { photoEl.src = URL.createObjectURL(p.blob); photoEl.hidden = false; }
-    else photoEl.hidden = true;
+    if (p) {
+      if (detailUrl) URL.revokeObjectURL(detailUrl);
+      detailUrl = URL.createObjectURL(p.blob);
+      photoEl.src = detailUrl;
+      photoEl.hidden = false;
+    } else {
+      clearDetailPhoto();
+    }
     modal.hidden = false;
   }
 
-  document.getElementById('close-detail').onclick = () =>
-    (document.getElementById('detail-modal').hidden = true);
+  document.getElementById('close-detail').onclick = () => {
+    document.getElementById('detail-modal').hidden = true;
+    clearDetailPhoto();
+  };
+
+  // ---- Tap-to-zoom overlay ----
+  const zoomOverlay = document.getElementById('zoom-overlay');
+  const zoomImg = document.getElementById('zoom-img');
+
+  // The overlay borrows the image's existing object URL (owned by the
+  // preview/detail code that created it), so closing it revokes nothing.
+  function openZoom(src) {
+    zoomImg.src = src;
+    zoomOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeZoom() {
+    zoomOverlay.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('detail-photo').onclick = () =>
+    openZoom(document.getElementById('detail-photo').src);
+  preview.onclick = () => openZoom(preview.src);
+  zoomOverlay.onclick = e => { if (e.target === zoomOverlay) closeZoom(); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !zoomOverlay.hidden) closeZoom();
+  });
 
   document.getElementById('delete-entry').onclick = async () => {
     const id = document.getElementById('detail-modal').dataset.entryId;
@@ -543,6 +595,7 @@
     try {
       await SEDB.deleteEntry(id);
       document.getElementById('detail-modal').hidden = true;
+      clearDetailPhoto();
       await App.refresh();
     } catch (err) {
       alert('Could not delete: ' + err.message);

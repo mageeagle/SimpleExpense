@@ -224,3 +224,41 @@ header { display: flex; align-items: center; justify-content: space-between; }
     margin-right: 6px;
     vertical-align: baseline;
 }
+
+/* Receipt frames: bounded in both dimensions so a tall receipt never pushes
+   Save out of reach; dashed edges read as torn paper. Tap to zoom. */
+#photo-preview,
+#detail-photo {
+    max-width: 100%;
+    max-height: min(45vh, 340px);
+    object-fit: contain;
+    background: #fff;
+    border-top: 2px dashed var(--rule);
+    border-bottom: 2px dashed var(--rule);
+    border-radius: 0;
+    cursor: zoom-in;
+}
+
+/* Full-size view: dark backdrop, image at natural size, scrollable when it
+   exceeds the viewport (margin:auto keeps centering without clipping). */
+.zoom-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(33, 32, 28, 0.95);
+    overflow: auto;
+    display: flex;
+    cursor: zoom-out;
+}
+
+.zoom-overlay[hidden] {
+    display: none;
+}
+
+#zoom-img {
+    margin: auto;
+    max-width: 100vw;
+    max-height: 100vh;
+    width: auto;
+    height: auto;
+}
