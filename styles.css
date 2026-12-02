@@ -239,6 +239,33 @@ header { display: flex; align-items: center; justify-content: space-between; }
     cursor: zoom-in;
 }
 
+/* Scroll lock while any modal is visible (set from app.js). */
+body.modal-open {
+    overflow: hidden;
+}
+
+/* Modal entrance: fade + slight rise, only in response to user action. */
+#app .modal {
+    background: rgba(33, 32, 28, 0.45);
+}
+
+#app .modal form,
+#app .modal > div {
+    animation: modal-in 180ms ease-out;
+}
+
+@keyframes modal-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #app .modal form,
+    #app .modal > div {
+        animation: none;
+    }
+}
+
 /* Full-size view: dark backdrop, image at natural size, scrollable when it
    exceeds the viewport (margin:auto keeps centering without clipping). */
 .zoom-overlay {

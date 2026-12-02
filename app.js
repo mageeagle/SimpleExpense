@@ -94,9 +94,10 @@
     recent.innerHTML = '';
     for (const e of state.entries.slice(0, 5)) {
       const li = document.createElement('li');
+      li.tabIndex = -1; // focusable so closing the detail modal can return focus here
       const catName = (state.categories.find(c => c.id === e.categoryId) || { name: '?' }).name;
       li.innerHTML = `<span>${e.date} · ${escapeHtml(e.description)} <em>(${escapeHtml(catName)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
-      li.onclick = () => openDetail(e.id);
+      li.onclick = () => openDetail(e.id, li);
       recent.appendChild(li);
     }
     if (!state.entries.length) recent.innerHTML = '<li>Add your first expense on the Entries tab.</li>';
@@ -282,16 +283,52 @@
   let photoState = 'unchanged'; // 'unchanged' | 'new' | 'removed'
   let editingId = null;    // null = adding
 
-  document.getElementById('add-entry-btn').onclick = () => openEntryForm(null);
-  document.getElementById('cancel-entry').onclick = closeModal;
+  // ---- Shared modal behavior ----
+  // One open/close pair for both modals: scroll lock via body class,
+  // focus into the first field on open, back to the trigger on close.
+  let modalTrigger = null;
+
+  function openModal(el, trigger) {
+    modalTrigger = trigger || null;
+    el.hidden = false;
+    document.body.classList.add('modal-open');
+    const first = el.querySelector('input, select, button');
+    if (first) first.focus();
+  }
+
+  function closeModal(el) {
+    el.hidden = true;
+    if (![...document.querySelectorAll('.modal')].some(m => !m.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
+    if (modalTrigger && modalTrigger.isConnected) modalTrigger.focus();
+    modalTrigger = null;
+  }
+
+  // Backdrop tap closes; taps inside the card do not.
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) closeModal(m); });
+  });
+
+  // Escape closes the topmost visible modal (the zoom overlay, if open,
+  // takes the first press — declared below, runs only on key events).
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!zoomOverlay.hidden) { closeZoom(); return; }
+    const visible = [...document.querySelectorAll('.modal')].filter(m => !m.hidden);
+    if (visible.length) closeModal(visible[visible.length - 1]);
+  });
+
+  document.getElementById('add-entry-btn').onclick = () => openEntryForm(null, document.getElementById('add-entry-btn'));
+  document.getElementById('cancel-entry').onclick = () => closeModal(entryModal);
   document.getElementById('edit-entry').onclick = () => {
     const id = document.getElementById('detail-modal').dataset.entryId;
-    document.getElementById('detail-modal').hidden = true;
+    closeModal(document.getElementById('detail-modal'));
     clearDetailPhoto();
-    openEntryForm(id);
+    openEntryForm(id, document.getElementById('edit-entry'));
   };
 
-  function openEntryForm(id) {
+  function openEntryForm(id, trigger) {
     App.populateCategorySelects();
     editingId = id;
     pendingPhoto = null;
@@ -312,12 +349,7 @@
         .catch(err => alert('Could not load photo: ' + err.message));
     }
     syncNewCategoryField();
-    entryModal.hidden = false;
-  }
-
-  function closeModal() {
-    entryModal.hidden = true;
-    clearPhotoPreview();
+    openModal(entryModal, trigger);
   }
 
   // Derive the new-category field's visibility from the select's value.
@@ -456,7 +488,7 @@
         });
       }
       await App.refresh();
-      closeModal();
+      closeModal(entryModal);
     } catch (err) {
       alert('Could not save: ' + err.message);
     }
@@ -479,6 +511,7 @@
     for (const e of rows) {
       const li = document.createElement('li');
       li.className = 'entry-row';
+      li.tabIndex = -1; // focusable so closing the detail modal can return focus here
       li.innerHTML = `<span><span class="cat-dot" style="background-color:${categoryColor(e.categoryId)}"></span>${e.date} · ${escapeHtml(e.description)} <em>(${catName(e.categoryId)})</em></span><span>${formatCents(e.amountCents, state.currency)}</span>`;
       const del = document.createElement('button');
       del.className = 'btn-small danger row-delete';
@@ -495,7 +528,7 @@
         }
       };
       li.appendChild(del);
-      li.onclick = () => openDetail(e.id);
+      li.onclick = () => openDetail(e.id, li);
       list.appendChild(li);
     }
     if (!rows.length) {
@@ -533,7 +566,7 @@
     document.getElementById('detail-photo').hidden = true;
   }
 
-  async function openDetail(id) {
+  async function openDetail(id, trigger) {
     const e = state.entries.find(x => x.id === id);
     const modal = document.getElementById('detail-modal');
     modal.dataset.entryId = id;
@@ -556,11 +589,11 @@
     } else {
       clearDetailPhoto();
     }
-    modal.hidden = false;
+    openModal(modal, trigger);
   }
 
   document.getElementById('close-detail').onclick = () => {
-    document.getElementById('detail-modal').hidden = true;
+    closeModal(document.getElementById('detail-modal'));
     clearDetailPhoto();
   };
 
@@ -570,31 +603,27 @@
 
   // The overlay borrows the image's existing object URL (owned by the
   // preview/detail code that created it), so closing it revokes nothing.
+  // It always opens over a modal, which already locks body scroll.
   function openZoom(src) {
     zoomImg.src = src;
     zoomOverlay.hidden = false;
-    document.body.style.overflow = 'hidden';
   }
 
   function closeZoom() {
     zoomOverlay.hidden = true;
-    document.body.style.overflow = '';
   }
 
   document.getElementById('detail-photo').onclick = () =>
     openZoom(document.getElementById('detail-photo').src);
   preview.onclick = () => openZoom(preview.src);
   zoomOverlay.onclick = e => { if (e.target === zoomOverlay) closeZoom(); };
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !zoomOverlay.hidden) closeZoom();
-  });
 
   document.getElementById('delete-entry').onclick = async () => {
     const id = document.getElementById('detail-modal').dataset.entryId;
     if (!confirm('Delete this entry and its photo?')) return;
     try {
       await SEDB.deleteEntry(id);
-      document.getElementById('detail-modal').hidden = true;
+      closeModal(document.getElementById('detail-modal'));
       clearDetailPhoto();
       await App.refresh();
     } catch (err) {
