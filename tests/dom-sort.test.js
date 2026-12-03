@@ -39,7 +39,7 @@ async function seed(window, specs) {
     const s = specs[i];
     await window.SEDB.addEntry({
       id: 'e' + i, amountCents: s.cents, description: s.desc, categoryId: catId(s.cat),
-      date: s.date, createdAt: new Date().toISOString(), photoId: null,
+      date: s.date, createdAt: new Date(Date.UTC(2026, 11, 3, 10, 0, i)).toISOString(), photoId: null,
     });
   }
   await window.App.refresh();
@@ -133,6 +133,20 @@ test('changing the select persists the choice', async () => {
   await seed(window, [{ cat: 'Food', desc: 'a', cents: 100, date: '2026-12-01' }]);
   await setSort(window, 'amount-asc');
   assert.strictEqual(window.localStorage.getItem('se-sort'), 'amount-asc');
+});
+
+test('Home Recent stays in storage order regardless of sort', async () => {
+  const window = loadApp();
+  const { doc } = await seed(window, [
+    { cat: 'Food', desc: 'a', cents: 900, date: '2026-12-01' },
+    { cat: 'Food', desc: 'b', cents: 100, date: '2026-12-02' },
+    { cat: 'Food', desc: 'c', cents: 500, date: '2026-12-03' },
+  ]);
+  await setSort(window, 'amount-asc');
+  window.App.showTab('home');
+  await tick(50);
+  const homeDates = [...doc.querySelectorAll('#home-recent li .num.date')].map(el => el.textContent);
+  assert.deepStrictEqual(homeDates, ['2026-12-03', '2026-12-02', '2026-12-01']); // storage order, unaffected by sort
 });
 
 test('throwing localStorage does not break init or the dropdown', async () => {

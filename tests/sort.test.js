@@ -45,6 +45,14 @@ test('equal keys keep input order (stable)', () => {
   assert.deepStrictEqual(sortEntries(rows, 'date-desc', byId({})).map(e => e.categoryId), ['a', 'b', 'c']);
 });
 
+test('amount-desc breaks equal amounts by newest date first', () => {
+  const rows = [
+    { date: '2026-12-01', amountCents: 100, categoryId: 'a' },
+    { date: '2026-12-03', amountCents: 100, categoryId: 'b' },
+  ];
+  assert.deepStrictEqual(sortEntries(rows, 'amount-desc', byId({})).map(e => e.date), ['2026-12-03', '2026-12-01']);
+});
+
 test('category-asc groups by name A-Z, newest first within each group', () => {
   const names = { c1: 'Bread', c2: 'Rent', c3: 'Bakery' };
   const rows = [
