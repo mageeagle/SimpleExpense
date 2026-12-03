@@ -92,12 +92,12 @@
         </label>
         <label>New category name <input type="text" id="f-new-category" hidden></label>
         <label>Date <input type="date" id="f-date" required></label>
-        <label>Receipt photo (optional)
+        <label class="photo-label">Receipt photo (optional)
           <input type="file" id="f-photo" accept="image/*" capture="environment">
         </label>
         <div class="photo-preview-row">
           <img id="photo-preview" alt="preview" hidden>
-          <label class="grayscale-label"><input type="checkbox" id="grayscale-toggle"> grayscale</label>
+          <label class="grayscale-label"><input type="checkbox" id="grayscale-toggle" checked> grayscale</label>
           <button type="button" id="remove-photo" class="btn-small" hidden>Remove photo</button>
         </div>
         <div class="modal-actions">

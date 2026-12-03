@@ -158,6 +158,7 @@ Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (again
 27. Modal open/close animation is subtle; with `prefers-reduced-motion` set, modals appear instantly
 28. App works offline after the `simpleexpense-v4` cache update (install → reload offline → shell + photos render)
 29. Sort dropdown reorders the entry list (newest/oldest/largest/smallest/category A–Z); the choice survives a page reload
+30. Add-expense modal: fields stack in one aligned column; "Receipt photo" text is centered against the browse button; grayscale is pre-checked
 
 ## Testing
 

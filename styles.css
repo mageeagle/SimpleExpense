@@ -421,6 +421,34 @@ body.modal-open {
     border-radius: 6px; /* matches the buttons */
 }
 
+/* Entry form: one column; label text stacks above each full-width input. */
+#app #entry-form {
+    display: grid;
+    gap: 12px;
+}
+
+#app #entry-form > label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#app #entry-form > label input,
+#app #entry-form > label select {
+    width: 100%;
+}
+
+/* Photo field: text beside the browse button, vertically centered. */
+#app #entry-form .photo-label {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+#app #entry-form .modal-actions {
+    margin-top: 0; /* the grid gap already provides the rhythm */
+}
+
 #app .btn-primary,
 #app .btn-small {
     height: 44px;

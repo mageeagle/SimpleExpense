@@ -337,7 +337,7 @@
     pendingPhoto = null;
     photoState = 'unchanged';
     clearPhotoPreview();
-    document.getElementById('grayscale-toggle').checked = false;
+    document.getElementById('grayscale-toggle').checked = true;
     const form = document.getElementById('entry-form');
     if (!id) {
       form.reset();
@@ -361,6 +361,9 @@
   function syncNewCategoryField() {
     fNewCategory.hidden = fCategory.value !== '__new__';
     fNewCategory.required = !fNewCategory.hidden;
+    // Hide the whole label row, not just the input: the stacked form layout
+    // would otherwise strand the "New category name" text.
+    fNewCategory.closest('label').hidden = fNewCategory.hidden;
   }
 
   fCategory.onchange = syncNewCategoryField;
