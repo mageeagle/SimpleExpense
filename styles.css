@@ -470,6 +470,17 @@ body.modal-open {
     display: none;
 }
 
+/* Grid items default to min-width:auto, so the preview row's min-content
+   (a processed photo is up to 1600px wide) would push the column past the
+   card. Let items shrink; max-width on the photos then scales them down. */
+#app #entry-form > * {
+    min-width: 0;
+}
+
+#app #entry-form #photo-preview {
+    min-width: 0; /* flex item inside .photo-preview-row */
+}
+
 #app #entry-form .modal-actions {
     margin-top: 0; /* the grid gap already provides the rhythm */
 }
