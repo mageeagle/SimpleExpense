@@ -114,7 +114,7 @@ header h1 {
 
 /* ===== SimpleExpense app (Phase 1) ===== */
 .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--paper); border-top: 1px solid var(--rule); }
-.tab-btn { flex: 1; padding: 12px; border: none; background: none; font-size: 14px; color: var(--muted); }
+.tab-btn { flex: 1; height: 44px; padding: 0 12px; border: none; background: none; font-size: 14px; color: var(--muted); }
 .tab-btn.active { color: var(--ink); font-weight: bold; box-shadow: inset 0 -2px 0 var(--green); }
 .container { padding-bottom: 70px; }
 .big-total { font-size: 40px; font-weight: bold; text-align: center; margin: 16px 0; }
@@ -403,4 +403,62 @@ body.modal-open {
 #app #detail-meta dd {
     color: var(--ink);
     margin: 0;
+}
+
+/* Unified control height: every form field and action button shares one
+   44px box so rows line up (comfortable touch target). */
+#app input[type="text"],
+#app input[type="number"],
+#app input[type="date"],
+#app input[type="file"],
+#app select {
+    height: 44px;
+    padding: 0 12px;
+}
+
+#app .btn-primary,
+#app .btn-small {
+    height: 44px;
+    padding: 0 16px;
+}
+
+/* In-row delete stays compact inside list rows. */
+#app .row-delete {
+    height: 32px;
+    padding: 0 10px;
+}
+
+/* Segmented toggle: buttons fill the pill so the whole control is 44px. */
+#app .toggle-row .btn-small {
+    height: 40px;
+    padding: 0 12px;
+}
+
+/* Rhythm: consistent gaps around grouped controls. */
+#app .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+#app .modal-actions .btn-primary {
+    flex: 1;
+    width: auto;
+}
+
+#app .photo-preview-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#app #category-form {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+
+#app #new-category-name {
+    flex: 1;
 }
