@@ -41,22 +41,29 @@ test('grayscale survives form reset (reopen after cancel)', async () => {
   assert.strictEqual(doc.getElementById('grayscale-toggle').checked, true);
 });
 
-test('new-category label shows and hides with the field', async () => {
+test('new-category label row is visually hidden with the field', async () => {
   const window = loadApp();
   await tick(100);
   await window.SEDB.addCategory({ name: 'Food' });
   const cats = await window.SEDB.listCategories();
   const doc = await openAddForm(window);
   const label = doc.getElementById('f-new-category').closest('label');
+  // jsdom applies the UA [hidden] rule natively, so this cannot catch the
+  // real-browser hazard (author display rules beating UA [hidden]); that
+  // side is pinned by the #entry-form > label[hidden] rule in styles.css
+  // and README visual QA item 30.
+  const display = () => window.getComputedStyle(label).display;
   const sel = doc.getElementById('f-category');
   sel.value = cats[0].id;
   sel.dispatchEvent(new window.Event('change'));
   await tick(20);
   assert.strictEqual(label.hidden, true);
+  assert.strictEqual(display(), 'none');
   sel.value = '__new__';
   sel.dispatchEvent(new window.Event('change'));
   await tick(20);
   assert.strictEqual(label.hidden, false);
+  assert.notStrictEqual(display(), 'none'); // visible again (flex in real browsers)
 });
 
 test('grayscale is checked by default when editing an entry', async () => {

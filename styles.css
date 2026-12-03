@@ -431,6 +431,29 @@ body.modal-open {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    margin: 0; /* overrides .modal label rhythm; the grid gap spaces fields */
+}
+
+/* [hidden] is only a UA-stylesheet rule; author display declarations beat
+   it, so re-declare here or the hidden row stays visible. */
+#app #entry-form > label[hidden] {
+    display: none;
+}
+
+/* Center the native browse button and filename text in the 44px box. */
+#app #entry-form .photo-label input[type="file"] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#app #entry-form .photo-label input[type="file"]::webkit-file-upload-button {
+    padding: 0 12px;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    cursor: pointer;
 }
 
 #app #entry-form > label input,
