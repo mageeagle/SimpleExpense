@@ -311,8 +311,12 @@ body.modal-open {
     margin: 20px 0 8px;
 }
 
-/* Home: receipt-total treatment — double rule above, big right-aligned figure. */
+/* Home: receipt-total treatment — double rule above, big right-aligned figure.
+   The period pill sits on the same right edge as the figure. */
 #app .total-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     border-top: 4px double var(--ink);
     padding-top: 8px;
     margin-top: 4px;
@@ -422,15 +426,15 @@ body.modal-open {
     padding: 0 16px;
 }
 
-/* In-row delete stays compact inside list rows. */
+/* In-row delete shares the same 44px box as every other control. */
 #app .row-delete {
-    height: 32px;
+    height: 44px;
     padding: 0 10px;
 }
 
 /* Segmented toggle: buttons fill the pill so the whole control is 44px. */
 #app .toggle-row .btn-small {
-    height: 40px;
+    height: 38px;
     padding: 0 12px;
 }
 
@@ -444,6 +448,11 @@ body.modal-open {
 #app .modal-actions .btn-primary {
     flex: 1;
     width: auto;
+}
+
+/* Detail modal: three equal actions side by side, no ragged widths. */
+#app #detail-modal .modal-actions .btn-small {
+    flex: 1;
 }
 
 #app .photo-preview-row {
