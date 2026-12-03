@@ -85,3 +85,77 @@ test('grayscale is checked by default when editing an entry', async () => {
   await tick(50);
   assert.strictEqual(doc.getElementById('grayscale-toggle').checked, true);
 });
+
+// --- Photo row: hidden native picker replaced by text + filename + Browse ---
+
+function stubPhotoPipeline(window) {
+  // jsdom has no object URLs or canvas; keep the pipeline out of these tests.
+  window.URL.createObjectURL = () => 'blob:fake';
+  window.URL.revokeObjectURL = () => {};
+  window.SEPhotos.processPhoto = async () => ({ blob: new window.Blob(['x']) });
+}
+
+function pickFile(window, doc, name) {
+  const input = doc.getElementById('f-photo');
+  const list = [new window.File(['x'], name, { type: 'image/png' })];
+  Object.defineProperty(input, 'files', { get: () => list, configurable: true });
+  // Emulate the platform clearing the input on value='': jsdom's internal
+  // clear cannot reach a shadowed FileList.
+  Object.defineProperty(input, 'value', {
+    get: () => '',
+    set: v => { if (v === '') list.length = 0; },
+    configurable: true,
+  });
+  // Stands in for form.reset(), which also cannot reach the override.
+  pickFile.clear = () => { list.length = 0; };
+  input.dispatchEvent(new window.Event('change'));
+}
+
+test('photo row starts with "No file selected"', async () => {
+  const doc = await openAddForm(loadApp());
+  assert.strictEqual(doc.getElementById('photo-file-name').textContent, 'No file selected');
+});
+
+test('picking a file shows its name in the photo row', async () => {
+  const window = loadApp();
+  stubPhotoPipeline(window);
+  const doc = await openAddForm(window);
+  pickFile(window, doc, 'receipt.png');
+  await tick(50);
+  assert.strictEqual(doc.getElementById('photo-file-name').textContent, 'receipt.png');
+});
+
+test('removing the photo restores "No file selected"', async () => {
+  const window = loadApp();
+  stubPhotoPipeline(window);
+  const doc = await openAddForm(window);
+  pickFile(window, doc, 'receipt.png');
+  await tick(50);
+  doc.getElementById('remove-photo').click(); // value='' clears files, then syncs
+  await tick(20);
+  assert.strictEqual(doc.getElementById('photo-file-name').textContent, 'No file selected');
+});
+
+test('cancel and reopen restore "No file selected"', async () => {
+  const window = loadApp();
+  stubPhotoPipeline(window);
+  const doc = await openAddForm(window);
+  pickFile(window, doc, 'receipt.png');
+  await tick(50);
+  doc.getElementById('cancel-entry').click();
+  await tick(50);
+  pickFile.clear(); // platform clears files on form.reset() at next open
+  doc.getElementById('add-entry-btn').click();
+  await tick(50);
+  assert.strictEqual(doc.getElementById('photo-file-name').textContent, 'No file selected');
+});
+
+test('Browse button opens the hidden native picker', async () => {
+  const doc = await openAddForm(loadApp());
+  const input = doc.getElementById('f-photo');
+  assert.strictEqual(input.hidden, true);
+  let clicked = false;
+  input.click = () => { clicked = true; };
+  doc.getElementById('browse-photo-btn').click();
+  assert.strictEqual(clicked, true);
+});

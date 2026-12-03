@@ -440,32 +440,34 @@ body.modal-open {
     display: none;
 }
 
-/* Center the native browse button and filename text in the 44px box. */
-#app #entry-form .photo-label input[type="file"] {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-#app #entry-form .photo-label input[type="file"]::webkit-file-upload-button {
-    padding: 0 12px;
-    background: transparent;
-    color: var(--ink);
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    cursor: pointer;
-}
-
 #app #entry-form > label input,
 #app #entry-form > label select {
     width: 100%;
 }
 
-/* Photo field: text beside the browse button, vertically centered. */
-#app #entry-form .photo-label {
-    flex-direction: row;
+/* Photo field: label text, filename, and Browse button share one row, all
+   vertically centered against the 44px button. The native picker is
+   replaced by this row because browsers won't let external CSS center the
+   filename text inside input[type=file]. */
+#app #entry-form .photo-row {
+    display: flex;
     align-items: center;
     gap: 8px;
+}
+
+#app #entry-form .photo-row #photo-file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+/* Hide the native input at author level: [hidden] alone loses to any
+   author display declaration in the cascade. */
+#app #entry-form .photo-row input[type="file"] {
+    display: none;
 }
 
 #app #entry-form .modal-actions {

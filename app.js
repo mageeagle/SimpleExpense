@@ -352,6 +352,7 @@
         .catch(err => alert('Could not load photo: ' + err.message));
     }
     syncNewCategoryField();
+    syncPhotoFileName();
     openModal(entryModal, trigger);
   }
 
@@ -371,13 +372,23 @@
   const fPhoto = document.getElementById('f-photo');
   const preview = document.getElementById('photo-preview');
   const grayToggle = document.getElementById('grayscale-toggle');
+  const fileName = document.getElementById('photo-file-name');
   let rawFile = null;
   let previewUrl = null; // object URL backing #photo-preview
+
+  // The native picker is hidden behind a custom row (text + filename +
+  // Browse); keep the displayed name in sync with the input's files.
+  function syncPhotoFileName() {
+    fileName.textContent = fPhoto.files.length ? fPhoto.files[0].name : 'No file selected';
+  }
+
+  document.getElementById('browse-photo-btn').onclick = () => fPhoto.click();
 
   fPhoto.onchange = async () => {
     const file = fPhoto.files[0];
     if (!file) return;
     rawFile = file;
+    syncPhotoFileName();
     await rerenderPhoto();
     photoState = 'new';
   };
@@ -414,6 +425,7 @@
     pendingPhoto = null;
     rawFile = null;
     fPhoto.value = '';
+    syncPhotoFileName();
     clearPhotoPreview();
     photoState = editingId ? 'removed' : 'unchanged';
   };
