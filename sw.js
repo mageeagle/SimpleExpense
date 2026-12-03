@@ -2,7 +2,7 @@
 // Precaches all local app assets plus the three pinned CDN libraries.
 // Bump CACHE_NAME on every deploy so installed clients flush stale assets.
 
-const CACHE_NAME = 'simpleexpense-v3';
+const CACHE_NAME = 'simpleexpense-v4';
 
 // Pinned CDN libraries never change: safe to cache forever.
 const CDN_URLS = [
@@ -21,6 +21,7 @@ const PRECACHE_URLS = [
   './money.js',
   './aggregate.js',
   './colors.js',
+  './sort.js',
   './db.js',
   './photos.js',
   './reports.js',

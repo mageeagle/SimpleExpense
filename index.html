@@ -31,6 +31,13 @@
       <section id="tab-entries" class="tab-page" hidden>
         <div class="filter-row">
           <select id="filter-category"><option value="">All categories</option></select>
+          <select id="sort-select" aria-label="Sort">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="amount-desc">Largest first</option>
+            <option value="amount-asc">Smallest first</option>
+            <option value="category-asc">Category A–Z</option>
+          </select>
           <input type="date" id="filter-from">
           <input type="date" id="filter-to">
           <input type="text" id="filter-search" placeholder="Search…">
@@ -131,6 +138,7 @@
   <script src="reports.js"></script>
   <script src="backup.js"></script>
   <script src="colors.js"></script>
+  <script src="sort.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator &&

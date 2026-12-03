@@ -15,7 +15,7 @@ function loadApp() {
   window.URL.createObjectURL = () => 'blob:fake-' + (++created);
   window.URL.revokeObjectURL = () => { revoked++; };
   window.__zoomStats = () => ({ created, revoked });
-  for (const f of ['money.js', 'aggregate.js', 'db.js', 'photos.js', 'colors.js', 'app.js']) {
+  for (const f of ['money.js', 'aggregate.js', 'db.js', 'photos.js', 'colors.js', 'sort.js', 'app.js']) {
     window.eval(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
   }
   return window;

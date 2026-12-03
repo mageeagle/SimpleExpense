@@ -156,7 +156,8 @@ Runs the Node.js unit tests for money, aggregation, the IndexedDB wrapper (again
 25. Escape / backdrop tap close both modals; focus returns to the button or row that opened them
 26. Seven or more categories: every dot and bar has a distinct color from the six-color palette (seventh cycles back to green)
 27. Modal open/close animation is subtle; with `prefers-reduced-motion` set, modals appear instantly
-28. App works offline after the `simpleexpense-v3` cache update (install → reload offline → shell + photos render)
+28. App works offline after the `simpleexpense-v4` cache update (install → reload offline → shell + photos render)
+29. Sort dropdown reorders the entry list (newest/oldest/largest/smallest/category A–Z); the choice survives a page reload
 
 ## Testing
 

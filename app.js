@@ -23,6 +23,7 @@
     const saved = await SEDB.getCurrency();
     state.currency = isSupportedCurrency(saved) ? saved : 'USD';
     currencySelect.value = state.currency;
+    App.populateCategorySelects();
   }
 
   App.refresh = async function () {
@@ -496,6 +497,11 @@
     }
   });
 
+  function currentSortMode() {
+    const v = document.getElementById('sort-select').value;
+    return SESort.MODES.includes(v) ? v : 'date-desc';
+  }
+
   function renderEntries() {
     const list = document.getElementById('entry-list');
     list.innerHTML = '';
@@ -509,6 +515,8 @@
     if (q) rows = rows.filter(e => e.description.toLowerCase().includes(q));
 
     const catName = id => (state.categories.find(c => c.id === id) || { name: '?' }).name;
+
+    rows = SESort.sortEntries(rows, currentSortMode(), catName);
 
     for (const e of rows) {
       const li = document.createElement('li');
@@ -548,6 +556,16 @@
     document.getElementById(id).addEventListener('change', renderEntries);
   }
   document.getElementById('filter-search').addEventListener('input', renderEntries);
+
+  const sortSelect = document.getElementById('sort-select');
+  try {
+    const saved = localStorage.getItem('se-sort');
+    if (SESort.MODES.includes(saved)) sortSelect.value = saved;
+  } catch (err) { /* storage unavailable: keep the default */ }
+  sortSelect.addEventListener('change', () => {
+    try { localStorage.setItem('se-sort', sortSelect.value); } catch (err) { /* ignore */ }
+    renderEntries();
+  });
 
   document.getElementById('delete-all-btn').onclick = async () => {
     const n = state.entries.length;

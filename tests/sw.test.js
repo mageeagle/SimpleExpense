@@ -99,6 +99,7 @@ test('install precaches all app assets into the versioned cache', async () => {
   const store = sb.cacheStore(name);
   assert.ok(store.has('./app.js'));
   assert.ok(store.has('./colors.js'));
+  assert.ok(store.has('./sort.js'));
   assert.ok(store.has('./styles.css'));
   assert.ok(store.has('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
 });

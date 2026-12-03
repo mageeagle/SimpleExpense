@@ -123,7 +123,6 @@ header h1 {
 .cat-list li, .recent-list li, .entry-list li { display: flex; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #eee; }
 .cat-bar { height: 6px; background: #3498db; border-radius: 3px; margin-top: 4px; }
 .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.filter-row #filter-category { grid-column: span 2; }
 .filter-row #filter-search { grid-column: span 2; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 10; }
 .modal[hidden] { display: none; }
